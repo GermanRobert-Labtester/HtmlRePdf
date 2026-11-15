@@ -1,0 +1,602 @@
+{
+  "e2e_md_test.pdf": {
+    "fileName": "e2e_md_test.pdf",
+    "parentFileName": null,
+    "operation": "markdown:editorial",
+    "createdAt": "2026-11-14T14:34:05.845Z"
+  },
+  "e2e_base.pdf": {
+    "fileName": "e2e_base.pdf",
+    "parentFileName": null,
+    "operation": "markdown:technical",
+    "createdAt": "2026-11-14T14:34:22.582Z"
+  },
+  "e2e_enc_locked_8a5bcd.pdf": {
+    "fileName": "e2e_enc_locked_8a5bcd.pdf",
+    "parentFileName": "e2e_base.pdf",
+    "operation": "encrypt",
+    "createdAt": "2026-11-14T14:34:22.793Z"
+  },
+  "e2e_unlocked_unlocked_f1b99e.pdf": {
+    "fileName": "e2e_unlocked_unlocked_f1b99e.pdf",
+    "parentFileName": "e2e_enc_locked_8a5bcd.pdf",
+    "operation": "unlock",
+    "createdAt": "2026-11-14T14:34:23.017Z"
+  },
+  "e2e_cmyk_cmyk_7e0120.pdf": {
+    "fileName": "e2e_cmyk_cmyk_7e0120.pdf",
+    "parentFileName": "e2e_base.pdf",
+    "operation": "color:cmyk",
+    "createdAt": "2026-11-14T14:34:23.322Z"
+  },
+  "e2e_form_2026-11-14T14-34-23-407Z_94d9dccb.pdf": {
+    "fileName": "e2e_form_2026-11-14T14-34-23-407Z_94d9dccb.pdf",
+    "parentFileName": "e2e_base.pdf",
+    "operation": "acroform-build",
+    "createdAt": "2026-11-14T14:34:23.410Z"
+  },
+  "e2e_filled_flattened_5ef4f1.pdf": {
+    "fileName": "e2e_filled_flattened_5ef4f1.pdf",
+    "parentFileName": "e2e_form_2026-11-14T14-34-23-407Z_94d9dccb.pdf",
+    "operation": "fill-flatten-form",
+    "createdAt": "2026-11-14T14:34:23.521Z"
+  },
+  "e2e_facturx_facturx_23f882.pdf": {
+    "fileName": "e2e_facturx_facturx_23f882.pdf",
+    "parentFileName": "e2e_facturx.pdf",
+    "operation": "facturx:EN 16931",
+    "createdAt": "2026-11-14T14:34:24.267Z"
+  },
+  "e2e_facturx_facturx_a0ca77.pdf": {
+    "fileName": "e2e_facturx_facturx_a0ca77.pdf",
+    "parentFileName": "e2e_facturx_40e09d.pdf",
+    "operation": "facturx:EN 16931",
+    "createdAt": "2026-11-14T14:34:50.894Z"
+  },
+  "e2e_ocr_ocr_16a2d8.pdf": {
+    "fileName": "e2e_ocr_ocr_16a2d8.pdf",
+    "parentFileName": "e2e_facturx_facturx_a0ca77.pdf",
+    "operation": "ocr:eng",
+    "createdAt": "2026-11-14T14:34:53.496Z"
+  },
+  "e2e_multipage.pdf": {
+    "fileName": "e2e_multipage.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-14T14:34:54.197Z"
+  },
+  "e2e_cleaned_cleaned_291dc3.pdf": {
+    "fileName": "e2e_cleaned_cleaned_291dc3.pdf",
+    "parentFileName": "e2e_multipage.pdf",
+    "operation": "clean-pages(1)",
+    "createdAt": "2026-11-14T14:34:54.827Z"
+  },
+  "e2e_organized_organized_25cc5a.pdf": {
+    "fileName": "e2e_organized_organized_25cc5a.pdf",
+    "parentFileName": "e2e_multipage.pdf",
+    "operation": "organize-grid",
+    "createdAt": "2026-11-14T14:34:54.905Z"
+  },
+  "Master_Services_Agreement_2026-11-14.pdf": {
+    "fileName": "Master_Services_Agreement_2026-11-14.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-14T15:30:35.584Z"
+  },
+  "Master_Services_Agreement_2026-11-14_optimized_2026-11-14T15-30-38-293Z_542c37af.pdf": {
+    "fileName": "Master_Services_Agreement_2026-11-14_optimized_2026-11-14T15-30-38-293Z_542c37af.pdf",
+    "parentFileName": "Master_Services_Agreement_2026-11-14.pdf",
+    "operation": "rotate-optimize",
+    "createdAt": "2026-11-14T15:30:38.298Z"
+  },
+  "doc_2026-11-14T20-29-01-341Z_ea89e14b-948.pdf": {
+    "fileName": "doc_2026-11-14T20-29-01-341Z_ea89e14b-948.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-14T20:29:01.363Z"
+  },
+  "doc_2026-11-14T20-29-27-894Z_d13f9b10-b1c.pdf": {
+    "fileName": "doc_2026-11-14T20-29-27-894Z_d13f9b10-b1c.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-14T20:29:27.917Z"
+  },
+  "doc_2026-11-14T20-29-28-661Z_eb58c521-f48.pdf": {
+    "fileName": "doc_2026-11-14T20-29-28-661Z_eb58c521-f48.pdf",
+    "parentFileName": null,
+    "operation": "markdown:technical",
+    "createdAt": "2026-11-14T20:29:28.674Z"
+  },
+  "doc_2026-11-14T20-29-27-894Z_d13f9b10-b1c_poster_2x2.pdf": {
+    "fileName": "doc_2026-11-14T20-29-27-894Z_d13f9b10-b1c_poster_2x2.pdf",
+    "parentFileName": "doc_2026-11-14T20-29-27-894Z_d13f9b10-b1c.pdf",
+    "operation": "poster-tile-2x2",
+    "createdAt": "2026-11-14T20:29:28.765Z"
+  },
+  "doc_2026-11-14T20-29-27-894Z_d13f9b10-b1c_signed_x509.pdf": {
+    "fileName": "doc_2026-11-14T20-29-27-894Z_d13f9b10-b1c_signed_x509.pdf",
+    "parentFileName": "doc_2026-11-14T20-29-27-894Z_d13f9b10-b1c.pdf",
+    "operation": "sign-x509-certificate",
+    "createdAt": "2026-11-14T20:29:29.002Z"
+  },
+  "doc_2026-11-14T20-30-41-774Z_9fb61312-f40.pdf": {
+    "fileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-14T20:30:41.795Z"
+  },
+  "doc_2026-11-14T20-30-42-521Z_b2c81b4c-b2e.pdf": {
+    "fileName": "doc_2026-11-14T20-30-42-521Z_b2c81b4c-b2e.pdf",
+    "parentFileName": null,
+    "operation": "markdown:technical",
+    "createdAt": "2026-11-14T20:30:42.542Z"
+  },
+  "doc_2026-11-14T20-30-41-774Z_9fb61312-f40_poster_2x2.pdf": {
+    "fileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40_poster_2x2.pdf",
+    "parentFileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40.pdf",
+    "operation": "poster-tile-2x2",
+    "createdAt": "2026-11-14T20:30:42.629Z"
+  },
+  "doc_2026-11-14T20-30-41-774Z_9fb61312-f40_signed_x509.pdf": {
+    "fileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40_signed_x509.pdf",
+    "parentFileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40.pdf",
+    "operation": "sign-x509-certificate",
+    "createdAt": "2026-11-14T20:30:43.003Z"
+  },
+  "doc_2026-11-14T20-30-41-774Z_9fb61312-f40_accessible.pdf": {
+    "fileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40_accessible.pdf",
+    "parentFileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40.pdf",
+    "operation": "remediate-accessibility",
+    "createdAt": "2026-11-14T20:30:44.386Z"
+  },
+  "doc_2026-11-14T20-30-45-140Z_06fb0143-11e.pdf": {
+    "fileName": "doc_2026-11-14T20-30-45-140Z_06fb0143-11e.pdf",
+    "parentFileName": null,
+    "operation": "bilingual-contract-convert",
+    "createdAt": "2026-11-14T20:30:45.168Z"
+  },
+  "doc_2026-11-14T20-30-41-774Z_9fb61312-f40_stamped_approved.pdf": {
+    "fileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40_stamped_approved.pdf",
+    "parentFileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40.pdf",
+    "operation": "stamp-approved",
+    "createdAt": "2026-11-14T20:30:45.192Z"
+  },
+  "doc_2026-11-14T20-30-41-774Z_9fb61312-f40_links_updated.pdf": {
+    "fileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40_links_updated.pdf",
+    "parentFileName": "doc_2026-11-14T20-30-41-774Z_9fb61312-f40.pdf",
+    "operation": "update-links",
+    "createdAt": "2026-11-14T20:30:45.247Z"
+  },
+  "doc_2026-11-14T20-33-07-449Z_1127ab04-32a.pdf": {
+    "fileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-14T20:33:07.471Z"
+  },
+  "doc_2026-11-14T20-33-08-196Z_b217bc1b-5e0.pdf": {
+    "fileName": "doc_2026-11-14T20-33-08-196Z_b217bc1b-5e0.pdf",
+    "parentFileName": null,
+    "operation": "markdown:technical",
+    "createdAt": "2026-11-14T20:33:08.213Z"
+  },
+  "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_poster_2x2.pdf": {
+    "fileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_poster_2x2.pdf",
+    "parentFileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a.pdf",
+    "operation": "poster-tile-2x2",
+    "createdAt": "2026-11-14T20:33:08.316Z"
+  },
+  "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_signed_x509.pdf": {
+    "fileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_signed_x509.pdf",
+    "parentFileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a.pdf",
+    "operation": "sign-x509-certificate",
+    "createdAt": "2026-11-14T20:33:08.514Z"
+  },
+  "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_accessible.pdf": {
+    "fileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_accessible.pdf",
+    "parentFileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a.pdf",
+    "operation": "remediate-accessibility",
+    "createdAt": "2026-11-14T20:33:08.647Z"
+  },
+  "doc_2026-11-14T20-33-09-381Z_b5df7e4d-a2f.pdf": {
+    "fileName": "doc_2026-11-14T20-33-09-381Z_b5df7e4d-a2f.pdf",
+    "parentFileName": null,
+    "operation": "bilingual-contract-convert",
+    "createdAt": "2026-11-14T20:33:09.400Z"
+  },
+  "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_stamped_approved.pdf": {
+    "fileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_stamped_approved.pdf",
+    "parentFileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a.pdf",
+    "operation": "stamp-approved",
+    "createdAt": "2026-11-14T20:33:09.421Z"
+  },
+  "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_links_updated.pdf": {
+    "fileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_links_updated.pdf",
+    "parentFileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a.pdf",
+    "operation": "update-links",
+    "createdAt": "2026-11-14T20:33:09.470Z"
+  },
+  "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_stamped_approved_5fe80d.pdf": {
+    "fileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_stamped_approved_5fe80d.pdf",
+    "parentFileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a.pdf",
+    "operation": "stamp-approved",
+    "createdAt": "2026-11-14T20:33:11.014Z"
+  },
+  "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_stamped_approved_5fe80d_signed_x509.pdf": {
+    "fileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_stamped_approved_5fe80d_signed_x509.pdf",
+    "parentFileName": "doc_2026-11-14T20-33-07-449Z_1127ab04-32a_stamped_approved_5fe80d.pdf",
+    "operation": "sign-x509-certificate",
+    "createdAt": "2026-11-14T20:33:11.126Z"
+  },
+  "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8.pdf": {
+    "fileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T10:47:34.018Z"
+  },
+  "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_impose_2026-11-15T10-47-34-090Z_fbc776.pdf": {
+    "fileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_impose_2026-11-15T10-47-34-090Z_fbc776.pdf",
+    "parentFileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8.pdf",
+    "operation": "impose-saddle-stitch",
+    "createdAt": "2026-11-15T10:47:34.093Z"
+  },
+  "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_redact_2026-11-15T10-47-35-526Z_ae6223.pdf": {
+    "fileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_redact_2026-11-15T10-47-35-526Z_ae6223.pdf",
+    "parentFileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8.pdf",
+    "operation": "pii-redact-certificate",
+    "createdAt": "2026-11-15T10:47:35.529Z"
+  },
+  "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_portfo_2026-11-15T10-47-37-843Z_31dc4c.pdf": {
+    "fileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_portfo_2026-11-15T10-47-37-843Z_31dc4c.pdf",
+    "parentFileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8.pdf",
+    "operation": "package-portfolio",
+    "createdAt": "2026-11-15T10:47:37.846Z"
+  },
+  "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_exhibi_2026-11-15T10-47-37-859Z_d24415.pdf": {
+    "fileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_exhibi_2026-11-15T10-47-37-859Z_d24415.pdf",
+    "parentFileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8.pdf",
+    "operation": "stamp-exhibit-tabs",
+    "createdAt": "2026-11-15T10:47:37.862Z"
+  },
+  "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_fillab_2026-11-15T10-47-37-891Z_126087.pdf": {
+    "fileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_fillab_2026-11-15T10-47-37-891Z_126087.pdf",
+    "parentFileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8.pdf",
+    "operation": "design-acroform-fields",
+    "createdAt": "2026-11-15T10:47:37.894Z"
+  },
+  "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_with_t_2026-11-15T10-47-37-924Z_7409e0.pdf": {
+    "fileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8_with_t_2026-11-15T10-47-37-924Z_7409e0.pdf",
+    "parentFileName": "doc_2026-11-15T10-47-33-993Z_57c60d55-ca8.pdf",
+    "operation": "inject-clickable-toc",
+    "createdAt": "2026-11-15T10:47:37.926Z"
+  },
+  "doc_2026-11-15T10-48-00-173Z_ed772975-f47.pdf": {
+    "fileName": "doc_2026-11-15T10-48-00-173Z_ed772975-f47.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T10:48:00.198Z"
+  },
+  "Invoice_INV-2026-8891_2026-11-15.pdf": {
+    "fileName": "Invoice_INV-2026-8891_2026-11-15.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:11:08.807Z"
+  },
+  "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b.pdf": {
+    "fileName": "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T11:59:05.179Z"
+  },
+  "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b_bates_2026-11-15T11-59-05-227Z_603b3a.pdf": {
+    "fileName": "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b_bates_2026-11-15T11-59-05-227Z_603b3a.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b.pdf",
+    "operation": "bates-numbering",
+    "createdAt": "2026-11-15T11:59:05.230Z"
+  },
+  "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b_execut_2026-11-15T11-59-05-258Z_cf4725.pdf": {
+    "fileName": "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b_execut_2026-11-15T11-59-05-258Z_cf4725.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b.pdf",
+    "operation": "cover-and-slipsheets",
+    "createdAt": "2026-11-15T11:59:05.314Z"
+  },
+  "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b_execut_2026-11-15T11-59-05-334Z_a62d9f.pdf": {
+    "fileName": "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b_execut_2026-11-15T11-59-05-334Z_a62d9f.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-05-152Z_cd9e26c1-e2b_execut_2026-11-15T11-59-05-258Z_cf4725.pdf",
+    "operation": "normalize-geometry",
+    "createdAt": "2026-11-15T11:59:05.338Z"
+  },
+  "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44.pdf": {
+    "fileName": "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T11:59:26.323Z"
+  },
+  "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_bates_2026-11-15T11-59-26-338Z_a65b07.pdf": {
+    "fileName": "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_bates_2026-11-15T11-59-26-338Z_a65b07.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44.pdf",
+    "operation": "bates-numbering",
+    "createdAt": "2026-11-15T11:59:26.341Z"
+  },
+  "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_execut_2026-11-15T11-59-26-360Z_f46935.pdf": {
+    "fileName": "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_execut_2026-11-15T11-59-26-360Z_f46935.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44.pdf",
+    "operation": "cover-and-slipsheets",
+    "createdAt": "2026-11-15T11:59:26.414Z"
+  },
+  "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_execut_2026-11-15T11-59-26-507Z_abf998.pdf": {
+    "fileName": "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_execut_2026-11-15T11-59-26-507Z_abf998.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_execut_2026-11-15T11-59-26-360Z_f46935.pdf",
+    "operation": "normalize-geometry",
+    "createdAt": "2026-11-15T11:59:26.525Z"
+  },
+  "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_vs_doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_bates_2026-11.pdf": {
+    "fileName": "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_vs_doc_2026-11-15T11-59-26-306Z_9c167ebf-b44_bates_2026-11.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-26-306Z_9c167ebf-b44.pdf",
+    "operation": "redline-comparison-report",
+    "createdAt": "2026-11-15T11:59:27.430Z"
+  },
+  "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b.pdf": {
+    "fileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T11:59:47.435Z"
+  },
+  "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_bates_2026-11-15T11-59-47-457Z_25930d.pdf": {
+    "fileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_bates_2026-11-15T11-59-47-457Z_25930d.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b.pdf",
+    "operation": "bates-numbering",
+    "createdAt": "2026-11-15T11:59:47.459Z"
+  },
+  "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_execut_2026-11-15T11-59-47-474Z_8a6373.pdf": {
+    "fileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_execut_2026-11-15T11-59-47-474Z_8a6373.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b.pdf",
+    "operation": "cover-and-slipsheets",
+    "createdAt": "2026-11-15T11:59:47.478Z"
+  },
+  "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_execut_2026-11-15T11-59-47-494Z_b54795.pdf": {
+    "fileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_execut_2026-11-15T11-59-47-494Z_b54795.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_execut_2026-11-15T11-59-47-474Z_8a6373.pdf",
+    "operation": "normalize-geometry",
+    "createdAt": "2026-11-15T11:59:47.497Z"
+  },
+  "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_vs_doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_bates_2026-11.pdf": {
+    "fileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_vs_doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_bates_2026-11.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b.pdf",
+    "operation": "redline-comparison-report",
+    "createdAt": "2026-11-15T11:59:48.288Z"
+  },
+  "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_guillo_2026-11-15T11-59-50-770Z_f25d1b.pdf": {
+    "fileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_guillo_2026-11-15T11-59-50-770Z_f25d1b.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b.pdf",
+    "operation": "stamp-guilloche-pattern",
+    "createdAt": "2026-11-15T11:59:50.780Z"
+  },
+  "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_callou_2026-11-15T11-59-50-828Z_59e977.pdf": {
+    "fileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_callou_2026-11-15T11-59-50-828Z_59e977.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b.pdf",
+    "operation": "stamp-vector-callouts",
+    "createdAt": "2026-11-15T11:59:50.840Z"
+  },
+  "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_frame__2026-11-15T11-59-50-850Z_0871d9.pdf": {
+    "fileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b_frame__2026-11-15T11-59-50-850Z_0871d9.pdf",
+    "parentFileName": "doc_2026-11-15T11-59-47-416Z_d6a41782-e4b.pdf",
+    "operation": "stamp-vector-border",
+    "createdAt": "2026-11-15T11:59:50.854Z"
+  },
+  "phase8_verify_base.pdf": {
+    "fileName": "phase8_verify_base.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:05:27.944Z"
+  },
+  "phase8_verify_prov_f087c1.pdf": {
+    "fileName": "phase8_verify_prov_f087c1.pdf",
+    "parentFileName": "phase8_verify_base.pdf",
+    "operation": "stamp-provenance-watermark",
+    "createdAt": "2026-11-15T14:05:28.047Z"
+  },
+  "phase8_verify_base_9ae491.pdf": {
+    "fileName": "phase8_verify_base_9ae491.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:05:45.544Z"
+  },
+  "phase8_verify_prov_dabfc1.pdf": {
+    "fileName": "phase8_verify_prov_dabfc1.pdf",
+    "parentFileName": "phase8_verify_base_9ae491.pdf",
+    "operation": "stamp-provenance-watermark",
+    "createdAt": "2026-11-15T14:05:45.583Z"
+  },
+  "phase8_verify_brief_5b9796.pdf": {
+    "fileName": "phase8_verify_brief_5b9796.pdf",
+    "parentFileName": "phase8_verify_base_9ae491.pdf",
+    "operation": "prepend-executive-briefing",
+    "createdAt": "2026-11-15T14:05:46.029Z"
+  },
+  "phase8_verify_base_669a00.pdf": {
+    "fileName": "phase8_verify_base_669a00.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:06:00.979Z"
+  },
+  "phase8_verify_prov_ed4de8.pdf": {
+    "fileName": "phase8_verify_prov_ed4de8.pdf",
+    "parentFileName": "phase8_verify_base_669a00.pdf",
+    "operation": "stamp-provenance-watermark",
+    "createdAt": "2026-11-15T14:06:01.011Z"
+  },
+  "phase8_verify_brief_11fe1c.pdf": {
+    "fileName": "phase8_verify_brief_11fe1c.pdf",
+    "parentFileName": "phase8_verify_base_669a00.pdf",
+    "operation": "prepend-executive-briefing",
+    "createdAt": "2026-11-15T14:06:01.337Z"
+  },
+  "phase8_verify_cite.pdf": {
+    "fileName": "phase8_verify_cite.pdf",
+    "parentFileName": null,
+    "operation": "citations:apa",
+    "createdAt": "2026-11-15T14:06:02.132Z"
+  },
+  "phase8_verify_bookmarks_67f7fa.pdf": {
+    "fileName": "phase8_verify_bookmarks_67f7fa.pdf",
+    "parentFileName": "phase8_verify_base_669a00.pdf",
+    "operation": "build-pdf-bookmarks",
+    "createdAt": "2026-11-15T14:06:02.174Z"
+  },
+  "phase8_verify_base_c05121.pdf": {
+    "fileName": "phase8_verify_base_c05121.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:09:04.141Z"
+  },
+  "phase8_verify_prov_6eca5b.pdf": {
+    "fileName": "phase8_verify_prov_6eca5b.pdf",
+    "parentFileName": "phase8_verify_base_c05121.pdf",
+    "operation": "stamp-provenance-watermark",
+    "createdAt": "2026-11-15T14:09:04.221Z"
+  },
+  "phase8_verify_brief_e5f66b.pdf": {
+    "fileName": "phase8_verify_brief_e5f66b.pdf",
+    "parentFileName": "phase8_verify_base_c05121.pdf",
+    "operation": "prepend-executive-briefing",
+    "createdAt": "2026-11-15T14:09:04.769Z"
+  },
+  "phase8_verify_cite_0f163c.pdf": {
+    "fileName": "phase8_verify_cite_0f163c.pdf",
+    "parentFileName": null,
+    "operation": "citations:apa",
+    "createdAt": "2026-11-15T14:09:05.510Z"
+  },
+  "phase8_verify_bookmarks_cb5743.pdf": {
+    "fileName": "phase8_verify_bookmarks_cb5743.pdf",
+    "parentFileName": "phase8_verify_base_c05121.pdf",
+    "operation": "build-pdf-bookmarks",
+    "createdAt": "2026-11-15T14:09:05.554Z"
+  },
+  "phase8_verify_base_0b3bd9.pdf": {
+    "fileName": "phase8_verify_base_0b3bd9.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:09:39.199Z"
+  },
+  "phase8_verify_prov_a14dea.pdf": {
+    "fileName": "phase8_verify_prov_a14dea.pdf",
+    "parentFileName": "phase8_verify_base_0b3bd9.pdf",
+    "operation": "stamp-provenance-watermark",
+    "createdAt": "2026-11-15T14:09:39.248Z"
+  },
+  "phase8_verify_brief_65aba2.pdf": {
+    "fileName": "phase8_verify_brief_65aba2.pdf",
+    "parentFileName": "phase8_verify_base_0b3bd9.pdf",
+    "operation": "prepend-executive-briefing",
+    "createdAt": "2026-11-15T14:09:39.707Z"
+  },
+  "phase8_verify_cite_777f09.pdf": {
+    "fileName": "phase8_verify_cite_777f09.pdf",
+    "parentFileName": null,
+    "operation": "citations:apa",
+    "createdAt": "2026-11-15T14:09:40.468Z"
+  },
+  "phase8_verify_bookmarks_70c611.pdf": {
+    "fileName": "phase8_verify_bookmarks_70c611.pdf",
+    "parentFileName": "phase8_verify_base_0b3bd9.pdf",
+    "operation": "build-pdf-bookmarks",
+    "createdAt": "2026-11-15T14:09:40.516Z"
+  },
+  "phase8_verify_base_fe4ca6.pdf": {
+    "fileName": "phase8_verify_base_fe4ca6.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:09:57.626Z"
+  },
+  "phase8_verify_prov_d30b66.pdf": {
+    "fileName": "phase8_verify_prov_d30b66.pdf",
+    "parentFileName": "phase8_verify_base_fe4ca6.pdf",
+    "operation": "stamp-provenance-watermark",
+    "createdAt": "2026-11-15T14:09:57.666Z"
+  },
+  "phase8_verify_brief_ac71f0.pdf": {
+    "fileName": "phase8_verify_brief_ac71f0.pdf",
+    "parentFileName": "phase8_verify_base_fe4ca6.pdf",
+    "operation": "prepend-executive-briefing",
+    "createdAt": "2026-11-15T14:09:57.971Z"
+  },
+  "phase8_verify_cite_0fc09a.pdf": {
+    "fileName": "phase8_verify_cite_0fc09a.pdf",
+    "parentFileName": null,
+    "operation": "citations:apa",
+    "createdAt": "2026-11-15T14:09:58.717Z"
+  },
+  "phase8_verify_bookmarks_884c36.pdf": {
+    "fileName": "phase8_verify_bookmarks_884c36.pdf",
+    "parentFileName": "phase8_verify_base_fe4ca6.pdf",
+    "operation": "build-pdf-bookmarks",
+    "createdAt": "2026-11-15T14:09:58.755Z"
+  },
+  "phase8_verify_base_68177c.pdf": {
+    "fileName": "phase8_verify_base_68177c.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:10:21.632Z"
+  },
+  "phase8_verify_prov_224a54.pdf": {
+    "fileName": "phase8_verify_prov_224a54.pdf",
+    "parentFileName": "phase8_verify_base_68177c.pdf",
+    "operation": "stamp-provenance-watermark",
+    "createdAt": "2026-11-15T14:10:21.666Z"
+  },
+  "phase8_verify_brief_2ae2ee.pdf": {
+    "fileName": "phase8_verify_brief_2ae2ee.pdf",
+    "parentFileName": "phase8_verify_base_68177c.pdf",
+    "operation": "prepend-executive-briefing",
+    "createdAt": "2026-11-15T14:10:21.979Z"
+  },
+  "phase8_verify_cite_4ff454.pdf": {
+    "fileName": "phase8_verify_cite_4ff454.pdf",
+    "parentFileName": null,
+    "operation": "citations:apa",
+    "createdAt": "2026-11-15T14:10:22.726Z"
+  },
+  "phase8_verify_bookmarks_966edc.pdf": {
+    "fileName": "phase8_verify_bookmarks_966edc.pdf",
+    "parentFileName": "phase8_verify_base_68177c.pdf",
+    "operation": "build-pdf-bookmarks",
+    "createdAt": "2026-11-15T14:10:22.765Z"
+  },
+  "Invoice_INV-2026-8891_2026-11-15_613add.pdf": {
+    "fileName": "Invoice_INV-2026-8891_2026-11-15_613add.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:25:00.958Z"
+  },
+  "Invoice_INV-2026-8891_2026-11-15_296d0f.pdf": {
+    "fileName": "Invoice_INV-2026-8891_2026-11-15_296d0f.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:27:25.009Z"
+  },
+  "Invoice_INV-2026-8891_2026-11-15_3aa89d.pdf": {
+    "fileName": "Invoice_INV-2026-8891_2026-11-15_3aa89d.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:30:37.063Z"
+  },
+  "Invoice_INV-2026-8891_2026-11-15_e66c46.pdf": {
+    "fileName": "Invoice_INV-2026-8891_2026-11-15_e66c46.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:32:37.813Z"
+  },
+  "Invoice_INV-2026-8891_2026-11-15_7fb2ad.pdf": {
+    "fileName": "Invoice_INV-2026-8891_2026-11-15_7fb2ad.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:35:26.617Z"
+  },
+  "Invoice_INV-2026-8891_2026-11-15_3599ab.pdf": {
+    "fileName": "Invoice_INV-2026-8891_2026-11-15_3599ab.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T14:37:15.545Z"
+  }
+}

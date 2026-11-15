@@ -1,0 +1,89 @@
+[
+  {
+    "id": "recipe-confidential-release",
+    "name": "Confidential Release Package",
+    "description": "Scrub privacy metadata, stamp CONFIDENTIAL watermark, embed QR checksum seal, and compact.",
+    "builtIn": true,
+    "updatedAt": "2026-11-14T00:00:00.000Z",
+    "steps": [
+      {
+        "id": "step-1",
+        "tool": "watermark-scrub",
+        "label": "Stamp CONFIDENTIAL & Scrub XMP",
+        "params": {
+          "watermark": {
+            "enabled": true,
+            "text": "CONFIDENTIAL",
+            "mode": "diagonal",
+            "opacity": 0.18,
+            "fontSize": 42,
+            "color": "#dc2626"
+          },
+          "scrubFields": [
+            "creator",
+            "producer",
+            "xmp"
+          ]
+        }
+      },
+      {
+        "id": "step-2",
+        "tool": "qr-seal",
+        "label": "Attach SHA-256 Verification Seal",
+        "params": {
+          "signerLabel": "Enterprise Release Gate",
+          "position": "bottom-right",
+          "pageTarget": "last"
+        }
+      },
+      {
+        "id": "step-3",
+        "tool": "rotate-optimize",
+        "label": "Lossless Stream Optimization",
+        "params": {
+          "preset": "lossless"
+        }
+      }
+    ]
+  },
+  {
+    "id": "recipe-print-booklet",
+    "name": "Print-Ready A4 Bleed & 2-Up Booklet",
+    "description": "Auto-build outline TOC, normalize A4 bleed trim boxes, and impose 2-up print sheets.",
+    "builtIn": true,
+    "updatedAt": "2026-11-14T00:00:00.000Z",
+    "steps": [
+      {
+        "id": "step-1",
+        "tool": "outline-toc",
+        "label": "Auto-Detect Outline + TOC Page",
+        "params": {
+          "insertTocPage": true,
+          "tocTitle": "Table of Contents"
+        }
+      },
+      {
+        "id": "step-2",
+        "tool": "normalize-bleed",
+        "label": "Normalize A4 + 3mm Print Bleed",
+        "params": {
+          "targetSize": "A4",
+          "bleedPt": 8.5,
+          "marginPt": 18,
+          "drawTrimMarks": true
+        }
+      },
+      {
+        "id": "step-3",
+        "tool": "nup-impose",
+        "label": "2-Up Print Sheet Imposition",
+        "params": {
+          "pagesPerSheet": 2,
+          "layoutMode": "grid",
+          "sheetSize": "A4",
+          "drawCutMarks": true
+        }
+      }
+    ]
+  }
+]

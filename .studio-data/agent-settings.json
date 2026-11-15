@@ -1,0 +1,5 @@
+{
+  "requireKeyForExternalAgents": false,
+  "updatedAt": "2026-11-14T13:59:26.441Z",
+  "webhookSigningSecret": "e18367950aa935cbcf2e7933978afd993fdfdba2ddd8ce28cbb6993e9a381190"
+}

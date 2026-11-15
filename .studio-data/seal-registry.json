@@ -1,0 +1,83 @@
+{
+  "SEAL-13B6BB16": {
+    "sealId": "SEAL-13B6BB16",
+    "sourceSha256": "4d00becb188952c419134f11bd6a380c04bde23065cf29cbcf52d274367b3cf5",
+    "sealedSha256": "31853d84423aaa17fbfbde631ba08e9a077f069980e194cee342a624fbdb58eb",
+    "sourceFileName": "doc_2026-11-14T13-12-06-872Z_87b0c935-f56.pdf",
+    "sealedFileName": "doc_2026-11-14T13-12-06-872Z_87b0c935-f56_sealed_2026-11-14T13-12-24-706Z_e4bec806.pdf",
+    "signerLabel": "HTML2PDF Studio Authority",
+    "issuedAt": "2026-11-14T13:12:24.500Z"
+  },
+  "SEAL-F4134A0B": {
+    "sealId": "SEAL-F4134A0B",
+    "sourceSha256": "809bb66080159c1d70fc36fe5d15d990ba9cfeeec3664251e6e2df222bb46b4c",
+    "sealedSha256": "a39a13bb0c4f7c0ac6d506f08039337050ac5cf9b0bc6aaad723a0a5e80da18b",
+    "sourceFileName": "doc_2026-11-14T13-12-06-872Z_87b0c935-f56_normalized_2026-11-14T_watermarked_2026-11-14T13-12-37-095Z_37e5194d.pdf",
+    "sealedFileName": "doc_2026-11-14T13-12-06-872Z_87b0c935-f56_normalized_2026-11-14T_sealed_2026-11-14T13-12-37-271Z_4b3d1fb7.pdf",
+    "signerLabel": "Enterprise Release Gate",
+    "issuedAt": "2026-11-14T13:12:37.097Z"
+  },
+  "SEAL-FCC5C2E5": {
+    "sealId": "SEAL-FCC5C2E5",
+    "sourceSha256": "a921e0c605671d192ce1430f7f511746688bf89e0a33d099cfcb01fb4ee73830",
+    "sealedSha256": "e96480615725306436e7e854b8c4594430a78dbe5333ec01dbcc0a3b8bd9272d",
+    "sourceFileName": "doc_2026-11-14T13-12-06-872Z_87b0c935-f56_redline_2026-11-14T13-_watermarked_2026-11-14T13-12-37-325Z_34ca64bf.pdf",
+    "sealedFileName": "doc_2026-11-14T13-12-06-872Z_87b0c935-f56_redline_2026-11-14T13-_sealed_2026-11-14T13-12-37-480Z_75c35f09.pdf",
+    "signerLabel": "Enterprise Release Gate",
+    "issuedAt": "2026-11-14T13:12:37.326Z"
+  },
+  "SEAL-427538A3": {
+    "sealId": "SEAL-427538A3",
+    "sourceSha256": "2f10bc0b17cd256544299d800fa3b080cf55db1ba23e1c97ecb00be8b30365cf",
+    "sealedSha256": "5e18cb981a54d2a40868ee2bacf59146fc3ef7d8bc375be9e2587d97caa5ec6a",
+    "sourceFileName": "doc_2026-11-14T13-20-34-439Z_9fb7f103-3f6.pdf",
+    "sealedFileName": "doc_2026-11-14T13-20-34-439Z_9fb7f103-3f6_sealed_2026-11-14T13-20-45-405Z_7963daa6.pdf",
+    "signerLabel": "HTML2PDF Studio Authority",
+    "issuedAt": "2026-11-14T13:20:45.264Z"
+  },
+  "SEAL-4223679B": {
+    "sealId": "SEAL-4223679B",
+    "sourceSha256": "47779d3935f6c7745bdef59931e93e973e36df924b425686f78764ca682cdac9",
+    "sealedSha256": "e7b7a351106de72e5c8848a2afae28953bc47da9db4e571c9c99afe2edc7522a",
+    "sourceFileName": "doc_2026-11-14T13-20-34-439Z_9fb7f103-3f6_normalized_2026-11-14T_watermarked_2026-11-14T13-20-51-082Z_0464003f.pdf",
+    "sealedFileName": "doc_2026-11-14T13-20-34-439Z_9fb7f103-3f6_normalized_2026-11-14T_sealed_2026-11-14T13-20-51-187Z_074b1d19.pdf",
+    "signerLabel": "Enterprise Release Gate",
+    "issuedAt": "2026-11-14T13:20:51.085Z"
+  },
+  "SEAL-AAED83D7": {
+    "sealId": "SEAL-AAED83D7",
+    "sourceSha256": "44ad33294b65ff876bb5a9a5b79247dbe5bb9fc3a47f50b98a059c871b4f1795",
+    "sealedSha256": "013fa81f89156911fc4ae818da003ba9afd14600d4d97585a77661b661c45cd0",
+    "sourceFileName": "doc_2026-11-14T13-20-34-439Z_9fb7f103-3f6_redline_2026-11-14T13-_watermarked_2026-11-14T13-20-51-283Z_46e9b446.pdf",
+    "sealedFileName": "doc_2026-11-14T13-20-34-439Z_9fb7f103-3f6_redline_2026-11-14T13-_sealed_2026-11-14T13-20-51-376Z_f525a841.pdf",
+    "signerLabel": "Enterprise Release Gate",
+    "issuedAt": "2026-11-14T13:20:51.286Z"
+  },
+  "SEAL-43AC18B7": {
+    "sealId": "SEAL-43AC18B7",
+    "sourceSha256": "b6dd633ac0819bcfdbbc3e68294b444772cc459dd4d6300dcdaf92dd8f4a1d23",
+    "sealedSha256": "7902bf4931f45199deb16decbefb3c9c6df14d56f0e71c79e0cd446d31c5892a",
+    "sourceFileName": "doc_2026-11-14T13-21-47-655Z_a62c51fd-01f.pdf",
+    "sealedFileName": "doc_2026-11-14T13-21-47-655Z_a62c51fd-01f_sealed_2026-11-14T13-21-58-973Z_65a0658f.pdf",
+    "signerLabel": "HTML2PDF Studio Authority",
+    "issuedAt": "2026-11-14T13:21:58.856Z"
+  },
+  "SEAL-39C4B621": {
+    "sealId": "SEAL-39C4B621",
+    "sourceSha256": "65e3ad5da112e2f080d86bb2ef52a69bfeb216a83e51b0f3029715e84cb81bb9",
+    "sealedSha256": "ae11845eef27b2e8d73a6b9bae64c12e50727e12fb7f970454785ec0b80e6894",
+    "sourceFileName": "doc_2026-11-14T13-21-47-655Z_a62c51fd-01f_normalized_2026-11-14T_watermarked_2026-11-14T13-22-05-105Z_371a704a.pdf",
+    "sealedFileName": "doc_2026-11-14T13-21-47-655Z_a62c51fd-01f_normalized_2026-11-14T_sealed_2026-11-14T13-22-05-200Z_2750dc1f.pdf",
+    "signerLabel": "Enterprise Release Gate",
+    "issuedAt": "2026-11-14T13:22:05.107Z"
+  },
+  "SEAL-56D53DD2": {
+    "sealId": "SEAL-56D53DD2",
+    "sourceSha256": "023b5b72185bbbd32d81bb5893c5f9cf18a95522e9c651d348e03fc19a402e54",
+    "sealedSha256": "fe671f5c8d5625af36595053e1c1ef0c6ffdf432f57aaa0413d09b9dfd2b064e",
+    "sourceFileName": "doc_2026-11-14T13-21-47-655Z_a62c51fd-01f_redline_2026-11-14T13-_watermarked_2026-11-14T13-22-05-245Z_f4854372.pdf",
+    "sealedFileName": "doc_2026-11-14T13-21-47-655Z_a62c51fd-01f_redline_2026-11-14T13-_sealed_2026-11-14T13-22-05-310Z_c7a78008.pdf",
+    "signerLabel": "Enterprise Release Gate",
+    "issuedAt": "2026-11-14T13:22:05.246Z"
+  }
+}

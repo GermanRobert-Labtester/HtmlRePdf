@@ -1,0 +1,52 @@
+[
+  {
+    "id": "key-af08fc89",
+    "label": "Automation Agent",
+    "prefix": "sk_studio_3b9c26…",
+    "keyHash": "7de606efc53fcfe33a5182b6872f80f7d0fdaa62a8913593127f3d8c3fcae136",
+    "scopes": [
+      "convert"
+    ],
+    "allowedTools": [
+      "*"
+    ],
+    "createdAt": "2026-11-15T12:00:17.257Z",
+    "revoked": false,
+    "callCount": 0,
+    "maxRequestsPerMinute": null,
+    "maxOutputMegabytes": null,
+    "usedOutputBytes": 0,
+    "expiresAt": null
+  },
+  {
+    "id": "key-f9ecba76",
+    "label": "Automation Agent",
+    "prefix": "sk_studio_5268be…",
+    "keyHash": "d6c5d440c30f3a93d2ed1d9116b15bb1b2d1cbb668f71f4387079fd666ae7021",
+    "scopes": [
+      "convert"
+    ],
+    "allowedTools": [
+      "*"
+    ],
+    "createdAt": "2026-11-15T12:00:00.319Z",
+    "revoked": false,
+    "callCount": 0,
+    "maxRequestsPerMinute": null,
+    "maxOutputMegabytes": null,
+    "usedOutputBytes": 0,
+    "expiresAt": null
+  },
+  {
+    "id": "key-2a8f0075",
+    "label": "Verify Read/Inspect Agent",
+    "prefix": "sk_studio_3c055b…",
+    "keyHash": "ea924129ef4013684f54fe7b6352269b6c05bd384b31a402cee7eead672fead7",
+    "scopes": [
+      "inspect"
+    ],
+    "createdAt": "2026-11-14T13:49:04.371Z",
+    "revoked": true,
+    "callCount": 0
+  }
+]

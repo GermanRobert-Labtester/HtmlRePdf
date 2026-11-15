@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('html2pdf_theme');
+          var isDark = t !== 'light';
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+    <title>HTML2PDF Studio - High Fidelity HTML & URL to PDF Engine</title>
+    <meta name="description" content="Convert HTML and URLs into pixel-perfect PDFs with print-fidelity emulation, live preview, and MCP server support for AI clients." />
+    <meta property="og:title" content="HTML2PDF Studio - High Fidelity HTML & URL to PDF Engine" />
+    <meta property="og:description" content="Convert HTML and URLs into pixel-perfect PDFs with print-fidelity emulation, live preview, and MCP server support for AI clients." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

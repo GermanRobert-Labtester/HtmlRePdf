@@ -1,0 +1,4561 @@
+[
+  {
+    "id": "act-a2fe1f90",
+    "timestamp": "2026-11-15T17:18:48.932Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/halftone-stipple-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 15
+  },
+  {
+    "id": "act-e484ecaf",
+    "timestamp": "2026-11-15T17:18:48.901Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-manifest",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-b203e3a5",
+    "timestamp": "2026-11-15T17:18:18.005Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/halftone-stipple",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 23
+  },
+  {
+    "id": "act-7cc0c35e",
+    "timestamp": "2026-11-15T17:18:17.976Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-dry-run",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-04e3287c",
+    "timestamp": "2026-11-15T17:18:17.941Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/fedora/zram-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5
+  },
+  {
+    "id": "act-1bd5a357",
+    "timestamp": "2026-11-15T17:18:17.930Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/fedora/selinux-audit",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6
+  },
+  {
+    "id": "act-378ec87a",
+    "timestamp": "2026-11-15T17:18:17.910Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-manifest",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 8
+  },
+  {
+    "id": "act-501a91aa",
+    "timestamp": "2026-11-15T17:17:41.642Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-specs",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 57
+  },
+  {
+    "id": "act-e886ac6c",
+    "timestamp": "2026-11-15T14:42:03.625Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-leaderboard",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-081e90fe",
+    "timestamp": "2026-11-15T14:42:03.599Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-route",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-b8477543",
+    "timestamp": "2026-11-15T14:41:48.886Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-pressure",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 17
+  },
+  {
+    "id": "act-54fb51ab",
+    "timestamp": "2026-11-15T14:41:48.863Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/cmyk-ink-density",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-4a18711c",
+    "timestamp": "2026-11-15T14:41:48.856Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-leaderboard",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 17
+  },
+  {
+    "id": "act-d88b7537",
+    "timestamp": "2026-11-15T14:41:48.835Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-route",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 8
+  },
+  {
+    "id": "act-70fe9c37",
+    "timestamp": "2026-11-15T14:41:48.808Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/blueprint-grid",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 13
+  },
+  {
+    "id": "act-9cf1141c",
+    "timestamp": "2026-11-15T14:40:44.168Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-route",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 2
+  },
+  {
+    "id": "act-d9b98dd0",
+    "timestamp": "2026-11-15T14:40:44.147Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/blueprint-grid-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-49f2be49",
+    "timestamp": "2026-11-15T14:40:30.354Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/blueprint-grid",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-0feb22f4",
+    "timestamp": "2026-11-15T14:40:23.608Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-governor",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6
+  },
+  {
+    "id": "act-c80f9819",
+    "timestamp": "2026-11-15T14:40:15.279Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-pressure",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6
+  },
+  {
+    "id": "act-39fc5e81",
+    "timestamp": "2026-11-15T14:40:10.726Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-pressure",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 7
+  },
+  {
+    "id": "act-dcc2c742",
+    "timestamp": "2026-11-15T14:38:04.536Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/preview-executive-briefing",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 70
+  },
+  {
+    "id": "act-1eb4e334",
+    "timestamp": "2026-11-15T14:38:01.351Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/vector-divider-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-f7788a2b",
+    "timestamp": "2026-11-15T14:38:01.016Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/branded-badge-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-9eb947cd",
+    "timestamp": "2026-11-15T14:38:00.651Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/blueprint-grid-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4
+  },
+  {
+    "id": "act-0f31e7c7",
+    "timestamp": "2026-11-15T14:38:00.216Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/guilloche-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-135ecb37",
+    "timestamp": "2026-11-15T14:37:55.720Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-route-intent",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-949dae2a",
+    "timestamp": "2026-11-15T14:37:54.622Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-circuit-breaker",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 5
+  },
+  {
+    "id": "act-fe29f03d",
+    "timestamp": "2026-11-15T14:37:53.949Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-schemas",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 5
+  },
+  {
+    "id": "act-47ed9df4",
+    "timestamp": "2026-11-15T14:37:53.936Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-leaderboard",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4
+  },
+  {
+    "id": "act-bd39661d",
+    "timestamp": "2026-11-15T14:37:53.578Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 28
+  },
+  {
+    "id": "act-dc1826a2",
+    "timestamp": "2026-11-15T14:37:53.217Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-scheduler-policy",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-364d6fb8",
+    "timestamp": "2026-11-15T14:37:52.839Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-12feb77c",
+    "timestamp": "2026-11-15T14:37:51.659Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 19
+  },
+  {
+    "id": "act-7bfc5e3c",
+    "timestamp": "2026-11-15T14:37:51.623Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 13
+  },
+  {
+    "id": "act-bd16bf26",
+    "timestamp": "2026-11-15T14:37:46.796Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-asset-ring/warm",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-40695331",
+    "timestamp": "2026-11-15T14:37:46.662Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 41
+  },
+  {
+    "id": "act-69017e34",
+    "timestamp": "2026-11-15T14:37:46.617Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 16
+  },
+  {
+    "id": "act-d036c04f",
+    "timestamp": "2026-11-15T14:37:45.275Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_3599ab.pdf"
+  },
+  {
+    "id": "act-c8da8080",
+    "timestamp": "2026-11-15T14:37:40.188Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_3599ab.pdf"
+  },
+  {
+    "id": "act-e36f5c97",
+    "timestamp": "2026-11-15T14:37:32.337Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-fd-watchdog",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4
+  },
+  {
+    "id": "act-769bb669",
+    "timestamp": "2026-11-15T14:37:32.324Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 37
+  },
+  {
+    "id": "act-ffee9635",
+    "timestamp": "2026-11-15T14:37:17.716Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/analyze-layout",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2044
+  },
+  {
+    "id": "act-7a205e40",
+    "timestamp": "2026-11-15T14:37:16.626Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_3599ab.pdf"
+  },
+  {
+    "id": "act-b1040d09",
+    "timestamp": "2026-11-15T14:37:15.670Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5
+  },
+  {
+    "id": "act-c22ed852",
+    "timestamp": "2026-11-15T14:37:15.539Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 906,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_3599ab.pdf"
+  },
+  {
+    "id": "act-fd721f32",
+    "timestamp": "2026-11-15T14:37:14.549Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-00c7a24c",
+    "timestamp": "2026-11-15T14:37:13.852Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 36
+  },
+  {
+    "id": "act-a8b6d950",
+    "timestamp": "2026-11-15T14:37:13.809Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-asset-ring",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 41
+  },
+  {
+    "id": "act-4f4faea8",
+    "timestamp": "2026-11-15T14:36:40.174Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 23
+  },
+  {
+    "id": "act-4cda64c0",
+    "timestamp": "2026-11-15T14:36:22.159Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 40
+  },
+  {
+    "id": "act-38eb1626",
+    "timestamp": "2026-11-15T14:36:11.622Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/vector-divider-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-b4c6c770",
+    "timestamp": "2026-11-15T14:36:11.274Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/branded-badge-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 18
+  },
+  {
+    "id": "act-ad276d2a",
+    "timestamp": "2026-11-15T14:36:11.097Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/blueprint-grid-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4
+  },
+  {
+    "id": "act-1f030c03",
+    "timestamp": "2026-11-15T14:36:10.722Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/guilloche-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-9ede89f6",
+    "timestamp": "2026-11-15T14:36:06.147Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-route-intent",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-d70037da",
+    "timestamp": "2026-11-15T14:36:05.035Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-leaderboard",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 7
+  },
+  {
+    "id": "act-2d608ec9",
+    "timestamp": "2026-11-15T14:36:04.543Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-schemas",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 4
+  },
+  {
+    "id": "act-8dd31442",
+    "timestamp": "2026-11-15T14:36:04.524Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-circuit-breaker",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5
+  },
+  {
+    "id": "act-3ec3ec6a",
+    "timestamp": "2026-11-15T14:36:04.172Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-fd-watchdog",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 22
+  },
+  {
+    "id": "act-9675d5d8",
+    "timestamp": "2026-11-15T14:36:04.125Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 16
+  },
+  {
+    "id": "act-a64d3efd",
+    "timestamp": "2026-11-15T14:36:03.808Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-scheduler-policy",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1
+  },
+  {
+    "id": "act-255e30c2",
+    "timestamp": "2026-11-15T14:36:03.426Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-b6f94866",
+    "timestamp": "2026-11-15T14:36:02.585Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 7
+  },
+  {
+    "id": "act-4c1c08ce",
+    "timestamp": "2026-11-15T14:36:02.545Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 10
+  },
+  {
+    "id": "act-78b9b2bc",
+    "timestamp": "2026-11-15T14:35:57.635Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-asset-ring/warm",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-88fbda05",
+    "timestamp": "2026-11-15T14:35:57.619Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 47
+  },
+  {
+    "id": "act-5d3cf189",
+    "timestamp": "2026-11-15T14:35:56.378Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 7,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_7fb2ad.pdf"
+  },
+  {
+    "id": "act-c91cebf5",
+    "timestamp": "2026-11-15T14:35:51.331Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_7fb2ad.pdf"
+  },
+  {
+    "id": "act-58184573",
+    "timestamp": "2026-11-15T14:35:42.846Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 22
+  },
+  {
+    "id": "act-d75099b0",
+    "timestamp": "2026-11-15T14:35:28.724Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 100,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_7fb2ad.pdf"
+  },
+  {
+    "id": "act-11da8bbf",
+    "timestamp": "2026-11-15T14:35:28.646Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/analyze-layout",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1906
+  },
+  {
+    "id": "act-8c63cfca",
+    "timestamp": "2026-11-15T14:35:26.742Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6
+  },
+  {
+    "id": "act-5cac48e4",
+    "timestamp": "2026-11-15T14:35:26.609Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1104,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_7fb2ad.pdf"
+  },
+  {
+    "id": "act-d1e0271d",
+    "timestamp": "2026-11-15T14:35:25.642Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-80619511",
+    "timestamp": "2026-11-15T14:35:24.856Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 28
+  },
+  {
+    "id": "act-5fcf8457",
+    "timestamp": "2026-11-15T14:35:24.809Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-scheduler-policy",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 36
+  },
+  {
+    "id": "act-d1a9cd08",
+    "timestamp": "2026-11-15T14:33:52.161Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 23
+  },
+  {
+    "id": "act-389cc658",
+    "timestamp": "2026-11-15T14:33:52.120Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 18
+  },
+  {
+    "id": "act-8d3aa28f",
+    "timestamp": "2026-11-15T14:33:34.152Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 46
+  },
+  {
+    "id": "act-c9398dc8",
+    "timestamp": "2026-11-15T14:33:34.116Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 13
+  },
+  {
+    "id": "act-f105b8cf",
+    "timestamp": "2026-11-15T14:33:22.679Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/guilloche-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 9
+  },
+  {
+    "id": "act-b8a3b098",
+    "timestamp": "2026-11-15T14:33:18.255Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-route-intent",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5
+  },
+  {
+    "id": "act-01a10db9",
+    "timestamp": "2026-11-15T14:33:17.257Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-locks",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 3
+  },
+  {
+    "id": "act-ff3b8f6a",
+    "timestamp": "2026-11-15T14:33:16.605Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-schemas",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 8
+  },
+  {
+    "id": "act-d8893399",
+    "timestamp": "2026-11-15T14:33:16.583Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-circuit-breaker",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6
+  },
+  {
+    "id": "act-bf225dde",
+    "timestamp": "2026-11-15T14:33:16.169Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 29
+  },
+  {
+    "id": "act-b76376b7",
+    "timestamp": "2026-11-15T14:33:16.106Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 20
+  },
+  {
+    "id": "act-aeb21cd8",
+    "timestamp": "2026-11-15T14:33:15.741Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-scheduler-policy",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-b80a3214",
+    "timestamp": "2026-11-15T14:33:15.303Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-135e3862",
+    "timestamp": "2026-11-15T14:33:14.284Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 28
+  },
+  {
+    "id": "act-915f5d8e",
+    "timestamp": "2026-11-15T14:33:14.240Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 14
+  },
+  {
+    "id": "act-7e9c38dc",
+    "timestamp": "2026-11-15T14:33:09.390Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-asset-ring/warm",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-f28af71a",
+    "timestamp": "2026-11-15T14:33:09.313Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 57
+  },
+  {
+    "id": "act-8a2bd6ae",
+    "timestamp": "2026-11-15T14:33:09.236Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 19
+  },
+  {
+    "id": "act-0bc3715c",
+    "timestamp": "2026-11-15T14:33:07.780Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_e66c46.pdf"
+  },
+  {
+    "id": "act-f6ad5c63",
+    "timestamp": "2026-11-15T14:33:02.660Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_e66c46.pdf"
+  },
+  {
+    "id": "act-ad182502",
+    "timestamp": "2026-11-15T14:32:54.024Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 60
+  },
+  {
+    "id": "act-bae59900",
+    "timestamp": "2026-11-15T14:32:53.963Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 20
+  },
+  {
+    "id": "act-9c5990ba",
+    "timestamp": "2026-11-15T14:32:39.936Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 96,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_e66c46.pdf"
+  },
+  {
+    "id": "act-0d2e1ffa",
+    "timestamp": "2026-11-15T14:32:38.957Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/analyze-layout",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1070
+  },
+  {
+    "id": "act-5eb1788f",
+    "timestamp": "2026-11-15T14:32:37.886Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6
+  },
+  {
+    "id": "act-13e4caae",
+    "timestamp": "2026-11-15T14:32:37.807Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1021,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_e66c46.pdf"
+  },
+  {
+    "id": "act-eb9c4719",
+    "timestamp": "2026-11-15T14:32:36.693Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-c0cc5574",
+    "timestamp": "2026-11-15T14:32:36.027Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 17
+  },
+  {
+    "id": "act-702433b2",
+    "timestamp": "2026-11-15T14:32:36.015Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 59
+  },
+  {
+    "id": "act-12590038",
+    "timestamp": "2026-11-15T14:32:35.932Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-governor",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 20
+  },
+  {
+    "id": "act-4b0a6dbf",
+    "timestamp": "2026-11-15T14:31:32.586Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-fd-watchdog",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 23
+  },
+  {
+    "id": "act-68e348db",
+    "timestamp": "2026-11-15T14:31:14.972Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-schemas",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 7
+  },
+  {
+    "id": "act-91375a53",
+    "timestamp": "2026-11-15T14:31:14.958Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-schemas",
+    "keyId": null,
+    "keyLabel": "Studio Workspace UI",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 9
+  },
+  {
+    "id": "act-315b17d0",
+    "timestamp": "2026-11-15T14:31:14.572Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 45
+  },
+  {
+    "id": "act-837ba3db",
+    "timestamp": "2026-11-15T14:31:14.524Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 18
+  },
+  {
+    "id": "act-71cdc130",
+    "timestamp": "2026-11-15T14:31:14.185Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-scheduler-policy",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-05212f36",
+    "timestamp": "2026-11-15T14:31:13.804Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-e5e1356e",
+    "timestamp": "2026-11-15T14:31:12.921Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 13
+  },
+  {
+    "id": "act-e188dacc",
+    "timestamp": "2026-11-15T14:31:08.021Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-asset-ring/warm",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-57daa3bb",
+    "timestamp": "2026-11-15T14:31:07.949Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 38
+  },
+  {
+    "id": "act-79898eee",
+    "timestamp": "2026-11-15T14:31:06.579Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_3aa89d.pdf"
+  },
+  {
+    "id": "act-d198e80e",
+    "timestamp": "2026-11-15T14:31:01.453Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 17,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_3aa89d.pdf"
+  },
+  {
+    "id": "act-85e07192",
+    "timestamp": "2026-11-15T14:30:53.108Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 186
+  },
+  {
+    "id": "act-d19e9b90",
+    "timestamp": "2026-11-15T14:30:52.945Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-governor",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 22
+  },
+  {
+    "id": "act-27f7a508",
+    "timestamp": "2026-11-15T14:30:38.452Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/analyze-layout",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1243
+  },
+  {
+    "id": "act-72edc24d",
+    "timestamp": "2026-11-15T14:30:38.408Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 70,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_3aa89d.pdf"
+  },
+  {
+    "id": "act-6bb52db6",
+    "timestamp": "2026-11-15T14:30:37.212Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 39
+  },
+  {
+    "id": "act-1fc82d56",
+    "timestamp": "2026-11-15T14:30:37.058Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1160,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_3aa89d.pdf"
+  },
+  {
+    "id": "act-e6cf9c42",
+    "timestamp": "2026-11-15T14:30:35.812Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-5d905c0f",
+    "timestamp": "2026-11-15T14:30:35.416Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 572
+  },
+  {
+    "id": "act-d681eddb",
+    "timestamp": "2026-11-15T14:30:35.223Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 165
+  },
+  {
+    "id": "act-b0926304",
+    "timestamp": "2026-11-15T14:30:35.107Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 184
+  },
+  {
+    "id": "act-0c9577d3",
+    "timestamp": "2026-11-15T14:28:17.224Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 45
+  },
+  {
+    "id": "act-ccfa189f",
+    "timestamp": "2026-11-15T14:28:17.190Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-governor",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 12
+  },
+  {
+    "id": "act-a54e96c1",
+    "timestamp": "2026-11-15T14:27:59.221Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 34
+  },
+  {
+    "id": "act-3a428e1d",
+    "timestamp": "2026-11-15T14:27:59.185Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 10
+  },
+  {
+    "id": "act-43345088",
+    "timestamp": "2026-11-15T14:27:55.189Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_296d0f.pdf"
+  },
+  {
+    "id": "act-e8401bf3",
+    "timestamp": "2026-11-15T14:27:50.083Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 9,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_296d0f.pdf"
+  },
+  {
+    "id": "act-ddd06fa5",
+    "timestamp": "2026-11-15T14:27:41.615Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 100
+  },
+  {
+    "id": "act-c44286e6",
+    "timestamp": "2026-11-15T14:27:26.524Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 177,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_296d0f.pdf"
+  },
+  {
+    "id": "act-032e69a8",
+    "timestamp": "2026-11-15T14:27:25.137Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6
+  },
+  {
+    "id": "act-ba7aa6ad",
+    "timestamp": "2026-11-15T14:27:24.971Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1029,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_296d0f.pdf"
+  },
+  {
+    "id": "act-1d9ddb93",
+    "timestamp": "2026-11-15T14:27:24.047Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5
+  },
+  {
+    "id": "act-7f5ca526",
+    "timestamp": "2026-11-15T14:27:23.319Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 73
+  },
+  {
+    "id": "act-e91a98d2",
+    "timestamp": "2026-11-15T14:27:23.249Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 57
+  },
+  {
+    "id": "act-c4239ece",
+    "timestamp": "2026-11-15T14:27:23.188Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 20
+  },
+  {
+    "id": "act-5cc72164",
+    "timestamp": "2026-11-15T14:25:52.866Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 23
+  },
+  {
+    "id": "act-ad10994c",
+    "timestamp": "2026-11-15T14:25:34.888Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 39
+  },
+  {
+    "id": "act-25f26728",
+    "timestamp": "2026-11-15T14:25:34.846Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 23
+  },
+  {
+    "id": "act-178f48f6",
+    "timestamp": "2026-11-15T14:25:31.255Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 8,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_613add.pdf"
+  },
+  {
+    "id": "act-a8c712ac",
+    "timestamp": "2026-11-15T14:25:26.175Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 11,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_613add.pdf"
+  },
+  {
+    "id": "act-941a7e39",
+    "timestamp": "2026-11-15T14:25:17.060Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 128
+  },
+  {
+    "id": "act-a08665bd",
+    "timestamp": "2026-11-15T14:25:12.450Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 50
+  },
+  {
+    "id": "act-23aa0f75",
+    "timestamp": "2026-11-15T14:25:12.398Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 11
+  },
+  {
+    "id": "act-51a85437",
+    "timestamp": "2026-11-15T14:25:02.807Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/analyze-layout",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1739
+  },
+  {
+    "id": "act-b14dbc59",
+    "timestamp": "2026-11-15T14:25:02.614Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 16,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_613add.pdf"
+  },
+  {
+    "id": "act-b2531ee5",
+    "timestamp": "2026-11-15T14:25:01.067Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4
+  },
+  {
+    "id": "act-1a43198a",
+    "timestamp": "2026-11-15T14:25:00.954Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1206,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15_613add.pdf"
+  },
+  {
+    "id": "act-140adf03",
+    "timestamp": "2026-11-15T14:24:59.746Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5
+  },
+  {
+    "id": "act-871f9e84",
+    "timestamp": "2026-11-15T14:24:59.040Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 193
+  },
+  {
+    "id": "act-de2dafb4",
+    "timestamp": "2026-11-15T14:24:58.907Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 87
+  },
+  {
+    "id": "act-5a254749",
+    "timestamp": "2026-11-15T14:24:58.818Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 15
+  },
+  {
+    "id": "act-1eddda20",
+    "timestamp": "2026-11-15T14:24:54.728Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-telemetry",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 321
+  },
+  {
+    "id": "act-006af76f",
+    "timestamp": "2026-11-15T14:24:54.503Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 62
+  },
+  {
+    "id": "act-6e77df31",
+    "timestamp": "2026-11-15T14:11:25.459Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 304,
+    "durationMs": 27
+  },
+  {
+    "id": "act-086ba47a",
+    "timestamp": "2026-11-15T14:11:10.046Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/analyze-layout",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1134
+  },
+  {
+    "id": "act-74ec2b91",
+    "timestamp": "2026-11-15T14:11:08.914Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 36
+  },
+  {
+    "id": "act-a43f4d0c",
+    "timestamp": "2026-11-15T14:11:08.757Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 898,
+    "outputFile": "Invoice_INV-2026-8891_2026-11-15.pdf"
+  },
+  {
+    "id": "act-41048d63",
+    "timestamp": "2026-11-15T14:11:07.954Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/estimate-compression",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1
+  },
+  {
+    "id": "act-7610b641",
+    "timestamp": "2026-11-15T14:11:07.248Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/list",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 19
+  },
+  {
+    "id": "act-a2176dc3",
+    "timestamp": "2026-11-15T14:11:07.227Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 89
+  },
+  {
+    "id": "act-45114099",
+    "timestamp": "2026-11-15T14:10:23.204Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_bookmarks_966edc.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 2
+  },
+  {
+    "id": "act-73b0026c",
+    "timestamp": "2026-11-15T14:10:23.200Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_cite_4ff454.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-862f8803",
+    "timestamp": "2026-11-15T14:10:23.197Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_brief_2ae2ee.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 2
+  },
+  {
+    "id": "act-88f31afa",
+    "timestamp": "2026-11-15T14:10:23.187Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_base_68177c.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-13a40660",
+    "timestamp": "2026-11-15T14:10:23.180Z",
+    "transport": "mcp",
+    "method": "tools/call",
+    "routeOrTool": "get_linux_psi_pressure",
+    "keyId": null,
+    "keyLabel": "MCP Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4
+  },
+  {
+    "id": "act-c15ff15c",
+    "timestamp": "2026-11-15T14:10:23.167Z",
+    "transport": "mcp",
+    "method": "tools/call",
+    "routeOrTool": "generate_advanced_svg_chart",
+    "keyId": null,
+    "keyLabel": "MCP Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-f07172f8",
+    "timestamp": "2026-11-15T14:10:23.104Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/vector-divider-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 9
+  },
+  {
+    "id": "act-1e000c37",
+    "timestamp": "2026-11-15T14:10:23.090Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/audit-cmyk-ink-density",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 8
+  },
+  {
+    "id": "act-dfcc331c",
+    "timestamp": "2026-11-15T14:10:23.077Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/branded-badge-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-d3e20885",
+    "timestamp": "2026-11-15T14:10:23.062Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/advanced-chart-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-ee0c3e6a",
+    "timestamp": "2026-11-15T14:10:23.048Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/blueprint-grid-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-65d5ee11",
+    "timestamp": "2026-11-15T14:10:23.042Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-leaderboard",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1
+  },
+  {
+    "id": "act-83c4fa2b",
+    "timestamp": "2026-11-15T14:10:23.016Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-circuit-breaker",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1
+  },
+  {
+    "id": "act-f6d51f3d",
+    "timestamp": "2026-11-15T14:10:23.010Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-traces",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-95c93a3c",
+    "timestamp": "2026-11-15T14:10:22.997Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-locks/release",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 8
+  },
+  {
+    "id": "act-b7a2ca3b",
+    "timestamp": "2026-11-15T14:10:22.982Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-locks/acquire",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 8
+  },
+  {
+    "id": "act-8594926f",
+    "timestamp": "2026-11-15T14:10:22.969Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-validate-params",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-aac9af17",
+    "timestamp": "2026-11-15T14:10:22.955Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-route-intent",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 9
+  },
+  {
+    "id": "act-347948b1",
+    "timestamp": "2026-11-15T14:10:22.941Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-document-patch",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-0ee73589",
+    "timestamp": "2026-11-15T14:10:22.927Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-summarize-pdf-context",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 13,
+    "outputFile": "phase8_verify_base_68177c.pdf"
+  },
+  {
+    "id": "act-08a749b2",
+    "timestamp": "2026-11-15T14:10:22.912Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 9
+  },
+  {
+    "id": "act-1c0b1fe0",
+    "timestamp": "2026-11-15T14:10:22.899Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-inspect-pdf-images",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 13
+  },
+  {
+    "id": "act-9c150b2e",
+    "timestamp": "2026-11-15T14:10:22.881Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-fd-watchdog/reap",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-aee92dba",
+    "timestamp": "2026-11-15T14:10:22.876Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-fd-watchdog",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-cba8585a",
+    "timestamp": "2026-11-15T14:10:22.862Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-asset-ring/warm",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1
+  },
+  {
+    "id": "act-28739bdb",
+    "timestamp": "2026-11-15T14:10:22.858Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-scheduler-policy",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-c8c3a952",
+    "timestamp": "2026-11-15T14:10:22.844Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 21
+  },
+  {
+    "id": "act-e80aa636",
+    "timestamp": "2026-11-15T14:10:22.819Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 23
+  },
+  {
+    "id": "act-9a0c1945",
+    "timestamp": "2026-11-15T14:10:22.785Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-psi-governor/config",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-fea99522",
+    "timestamp": "2026-11-15T14:10:22.778Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-governor",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6
+  },
+  {
+    "id": "act-06d6ac0a",
+    "timestamp": "2026-11-15T14:10:22.760Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/build-pdf-bookmarks",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6,
+    "outputFile": "phase8_verify_bookmarks_966edc.pdf"
+  },
+  {
+    "id": "act-0d24514a",
+    "timestamp": "2026-11-15T14:10:22.750Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/pdf-bookmarks/phase8_verify_base_68177c.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 14,
+    "outputFile": "phase8_verify_base_68177c.pdf"
+  },
+  {
+    "id": "act-23817c8e",
+    "timestamp": "2026-11-15T14:10:22.725Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/compile-citations-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 723,
+    "outputFile": "phase8_verify_cite_4ff454.pdf"
+  },
+  {
+    "id": "act-4f39987a",
+    "timestamp": "2026-11-15T14:10:21.990Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/compile-citations",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-87f81b41",
+    "timestamp": "2026-11-15T14:10:21.972Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/prepend-executive-briefing-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 197,
+    "outputFile": "phase8_verify_brief_2ae2ee.pdf"
+  },
+  {
+    "id": "act-e89b052f",
+    "timestamp": "2026-11-15T14:10:21.761Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/preview-executive-briefing",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 16
+  },
+  {
+    "id": "act-14664630",
+    "timestamp": "2026-11-15T14:10:21.732Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/verify-provenance-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "security"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 65,
+    "outputFile": "phase8_verify_prov_224a54.pdf"
+  },
+  {
+    "id": "act-05c34851",
+    "timestamp": "2026-11-15T14:10:21.660Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/provenance-watermark-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "security"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 16,
+    "outputFile": "phase8_verify_prov_224a54.pdf"
+  },
+  {
+    "id": "act-2f759782",
+    "timestamp": "2026-11-15T14:10:21.629Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 733,
+    "outputFile": "phase8_verify_base_68177c.pdf"
+  },
+  {
+    "id": "act-352cdf71",
+    "timestamp": "2026-11-15T14:09:59.242Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_bookmarks_884c36.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-163857ac",
+    "timestamp": "2026-11-15T14:09:59.239Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_cite_0fc09a.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-7ab4e094",
+    "timestamp": "2026-11-15T14:09:59.236Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_brief_ac71f0.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-8c49aa8d",
+    "timestamp": "2026-11-15T14:09:59.232Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_prov_d30b66.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-9af2db26",
+    "timestamp": "2026-11-15T14:09:59.229Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_base_fe4ca6.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 11
+  },
+  {
+    "id": "act-8f889b3d",
+    "timestamp": "2026-11-15T14:09:59.213Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/audit-cmyk-ink-density",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4
+  },
+  {
+    "id": "act-b3cb5935",
+    "timestamp": "2026-11-15T14:09:59.197Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/branded-badge-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 29
+  },
+  {
+    "id": "act-f797353e",
+    "timestamp": "2026-11-15T14:09:59.164Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/advanced-chart-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-1199451e",
+    "timestamp": "2026-11-15T14:09:59.153Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/graphics/blueprint-grid-svg",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-6b2c6821",
+    "timestamp": "2026-11-15T14:09:59.146Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-leaderboard",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-4db44c11",
+    "timestamp": "2026-11-15T14:09:59.114Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-circuit-breaker",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1
+  },
+  {
+    "id": "act-fe0af862",
+    "timestamp": "2026-11-15T14:09:59.110Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/agent-traces",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-eaa261ee",
+    "timestamp": "2026-11-15T14:09:59.098Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-locks/release",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 14
+  },
+  {
+    "id": "act-516acbe2",
+    "timestamp": "2026-11-15T14:09:59.080Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-locks/acquire",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-6d0fc6e1",
+    "timestamp": "2026-11-15T14:09:59.067Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-validate-params",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-17a5903d",
+    "timestamp": "2026-11-15T14:09:59.053Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-route-intent",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-72af4df2",
+    "timestamp": "2026-11-15T14:09:59.040Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-document-patch",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 10
+  },
+  {
+    "id": "act-6ecf8002",
+    "timestamp": "2026-11-15T14:09:59.023Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-summarize-pdf-context",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 15,
+    "outputFile": "phase8_verify_base_fe4ca6.pdf"
+  },
+  {
+    "id": "act-6bfd2e57",
+    "timestamp": "2026-11-15T14:09:58.962Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 7
+  },
+  {
+    "id": "act-29ceeba3",
+    "timestamp": "2026-11-15T14:09:58.921Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-fd-watchdog/reap",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 8
+  },
+  {
+    "id": "act-f0256e04",
+    "timestamp": "2026-11-15T14:09:58.873Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-asset-ring/warm",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-a7fdb99b",
+    "timestamp": "2026-11-15T14:09:58.864Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-scheduler-policy",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 31
+  },
+  {
+    "id": "act-1440a6d5",
+    "timestamp": "2026-11-15T14:09:58.802Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 28
+  },
+  {
+    "id": "act-3be2e048",
+    "timestamp": "2026-11-15T14:09:58.771Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-psi-governor/config",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1
+  },
+  {
+    "id": "act-81f690e7",
+    "timestamp": "2026-11-15T14:09:58.765Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-governor",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5
+  },
+  {
+    "id": "act-423dc9f2",
+    "timestamp": "2026-11-15T14:09:58.751Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/build-pdf-bookmarks",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 8,
+    "outputFile": "phase8_verify_bookmarks_884c36.pdf"
+  },
+  {
+    "id": "act-680375ea",
+    "timestamp": "2026-11-15T14:09:58.738Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/pdf-bookmarks/phase8_verify_base_fe4ca6.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 12,
+    "outputFile": "phase8_verify_base_fe4ca6.pdf"
+  },
+  {
+    "id": "act-6ccfb652",
+    "timestamp": "2026-11-15T14:09:58.713Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/compile-citations-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 723,
+    "outputFile": "phase8_verify_cite_0fc09a.pdf"
+  },
+  {
+    "id": "act-e5cac4a0",
+    "timestamp": "2026-11-15T14:09:57.979Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/compile-citations",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-95eef795",
+    "timestamp": "2026-11-15T14:09:57.965Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/prepend-executive-briefing-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 201,
+    "outputFile": "phase8_verify_brief_ac71f0.pdf"
+  },
+  {
+    "id": "act-e410feb2",
+    "timestamp": "2026-11-15T14:09:57.753Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/preview-executive-briefing",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 14
+  },
+  {
+    "id": "act-85641a07",
+    "timestamp": "2026-11-15T14:09:57.729Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/verify-provenance-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "security"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 66,
+    "outputFile": "phase8_verify_prov_d30b66.pdf"
+  },
+  {
+    "id": "act-24d75b29",
+    "timestamp": "2026-11-15T14:09:57.658Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/provenance-watermark-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "security"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 19,
+    "outputFile": "phase8_verify_prov_d30b66.pdf"
+  },
+  {
+    "id": "act-ea1124ab",
+    "timestamp": "2026-11-15T14:09:57.623Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 736,
+    "outputFile": "phase8_verify_base_fe4ca6.pdf"
+  },
+  {
+    "id": "act-87eb67e4",
+    "timestamp": "2026-11-15T14:09:40.748Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_bookmarks_70c611.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-bcff2529",
+    "timestamp": "2026-11-15T14:09:40.741Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_brief_65aba2.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 2
+  },
+  {
+    "id": "act-a77bd1b2",
+    "timestamp": "2026-11-15T14:09:40.736Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_prov_a14dea.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-c0a1e8bd",
+    "timestamp": "2026-11-15T14:09:40.732Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_base_0b3bd9.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 2
+  },
+  {
+    "id": "act-692ce3f7",
+    "timestamp": "2026-11-15T14:09:40.716Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-locks/acquire",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4
+  },
+  {
+    "id": "act-1bf1c615",
+    "timestamp": "2026-11-15T14:09:40.703Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-validate-params",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 1
+  },
+  {
+    "id": "act-a35afd3e",
+    "timestamp": "2026-11-15T14:09:40.693Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-route-intent",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5
+  },
+  {
+    "id": "act-e4fafc4f",
+    "timestamp": "2026-11-15T14:09:40.681Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-document-patch",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-8167efb3",
+    "timestamp": "2026-11-15T14:09:40.665Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/agent-summarize-pdf-context",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 13,
+    "outputFile": "phase8_verify_base_0b3bd9.pdf"
+  },
+  {
+    "id": "act-262432e8",
+    "timestamp": "2026-11-15T14:09:40.648Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 7
+  },
+  {
+    "id": "act-13c53cd9",
+    "timestamp": "2026-11-15T14:09:40.623Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-fd-watchdog/reap",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-b24c9414",
+    "timestamp": "2026-11-15T14:09:40.619Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-fd-watchdog",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-203ee4ee",
+    "timestamp": "2026-11-15T14:09:40.608Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-asset-ring/warm",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-6c036fcf",
+    "timestamp": "2026-11-15T14:09:40.602Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-scheduler-policy",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-9a511c71",
+    "timestamp": "2026-11-15T14:09:40.586Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 23
+  },
+  {
+    "id": "act-9d14fc0c",
+    "timestamp": "2026-11-15T14:09:40.560Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 22
+  },
+  {
+    "id": "act-f6bff4e8",
+    "timestamp": "2026-11-15T14:09:40.529Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-psi-governor/config",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-6886d2cb",
+    "timestamp": "2026-11-15T14:09:40.522Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-governor",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4
+  },
+  {
+    "id": "act-dc66ad70",
+    "timestamp": "2026-11-15T14:09:40.508Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/build-pdf-bookmarks",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 11,
+    "outputFile": "phase8_verify_bookmarks_70c611.pdf"
+  },
+  {
+    "id": "act-f3671430",
+    "timestamp": "2026-11-15T14:09:40.492Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/pdf-bookmarks/phase8_verify_base_0b3bd9.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 24,
+    "outputFile": "phase8_verify_base_0b3bd9.pdf"
+  },
+  {
+    "id": "act-61c841c9",
+    "timestamp": "2026-11-15T14:09:40.463Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/compile-citations-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 737,
+    "outputFile": "phase8_verify_cite_777f09.pdf"
+  },
+  {
+    "id": "act-2ce154bd",
+    "timestamp": "2026-11-15T14:09:39.717Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/compile-citations",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 9
+  },
+  {
+    "id": "act-dc98d158",
+    "timestamp": "2026-11-15T14:09:39.700Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/prepend-executive-briefing-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 239,
+    "outputFile": "phase8_verify_brief_65aba2.pdf"
+  },
+  {
+    "id": "act-cd8f6224",
+    "timestamp": "2026-11-15T14:09:39.451Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/preview-executive-briefing",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 19
+  },
+  {
+    "id": "act-b34caf9d",
+    "timestamp": "2026-11-15T14:09:39.420Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/verify-provenance-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "security"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 163,
+    "outputFile": "phase8_verify_prov_a14dea.pdf"
+  },
+  {
+    "id": "act-418f9671",
+    "timestamp": "2026-11-15T14:09:39.247Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/provenance-watermark-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "security"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 38,
+    "outputFile": "phase8_verify_prov_a14dea.pdf"
+  },
+  {
+    "id": "act-df5e81ae",
+    "timestamp": "2026-11-15T14:09:39.195Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 749,
+    "outputFile": "phase8_verify_base_0b3bd9.pdf"
+  },
+  {
+    "id": "act-33f2ea8f",
+    "timestamp": "2026-11-15T14:09:05.984Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_bookmarks_cb5743.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-fe2074db",
+    "timestamp": "2026-11-15T14:09:05.980Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_cite_0f163c.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-ab25ba3a",
+    "timestamp": "2026-11-15T14:09:05.977Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_brief_e5f66b.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-3fd86114",
+    "timestamp": "2026-11-15T14:09:05.973Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_prov_6eca5b.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 3
+  },
+  {
+    "id": "act-95a50166",
+    "timestamp": "2026-11-15T14:09:05.968Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_base_c05121.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 8
+  },
+  {
+    "id": "act-fc7f1fff",
+    "timestamp": "2026-11-15T14:09:05.932Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-chromium-profile",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 10
+  },
+  {
+    "id": "act-97342913",
+    "timestamp": "2026-11-15T14:09:05.709Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-fd-watchdog/reap",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 4
+  },
+  {
+    "id": "act-b94efb07",
+    "timestamp": "2026-11-15T14:09:05.702Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-fd-watchdog",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-172e5c55",
+    "timestamp": "2026-11-15T14:09:05.691Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-asset-ring/warm",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-a7435c8b",
+    "timestamp": "2026-11-15T14:09:05.679Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-scheduler-policy",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 15
+  },
+  {
+    "id": "act-07be3b0e",
+    "timestamp": "2026-11-15T14:09:05.655Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 35
+  },
+  {
+    "id": "act-a6e643a2",
+    "timestamp": "2026-11-15T14:09:05.616Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-cpu-affinity",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 31
+  },
+  {
+    "id": "act-3b58ba12",
+    "timestamp": "2026-11-15T14:09:05.577Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/linux-psi-governor/config",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 2
+  },
+  {
+    "id": "act-211d620f",
+    "timestamp": "2026-11-15T14:09:05.571Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-governor",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 6
+  },
+  {
+    "id": "act-9cff4685",
+    "timestamp": "2026-11-15T14:09:05.551Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/build-pdf-bookmarks",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 12,
+    "outputFile": "phase8_verify_bookmarks_cb5743.pdf"
+  },
+  {
+    "id": "act-92d141f0",
+    "timestamp": "2026-11-15T14:09:05.534Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/pdf-bookmarks/phase8_verify_base_c05121.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 16,
+    "outputFile": "phase8_verify_base_c05121.pdf"
+  },
+  {
+    "id": "act-fc1b952b",
+    "timestamp": "2026-11-15T14:09:05.509Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/compile-citations-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 723,
+    "outputFile": "phase8_verify_cite_0f163c.pdf"
+  },
+  {
+    "id": "act-2eae8688",
+    "timestamp": "2026-11-15T14:09:04.778Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/compile-citations",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  },
+  {
+    "id": "act-a1998d5e",
+    "timestamp": "2026-11-15T14:09:04.765Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/prepend-executive-briefing-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 221,
+    "outputFile": "phase8_verify_brief_e5f66b.pdf"
+  },
+  {
+    "id": "act-7484d724",
+    "timestamp": "2026-11-15T14:09:04.535Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/preview-executive-briefing",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 89
+  },
+  {
+    "id": "act-6c4d48ee",
+    "timestamp": "2026-11-15T14:09:04.434Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/verify-provenance-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "security"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 205,
+    "outputFile": "phase8_verify_prov_6eca5b.pdf"
+  },
+  {
+    "id": "act-0484bb49",
+    "timestamp": "2026-11-15T14:09:04.219Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/provenance-watermark-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "security"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 63,
+    "outputFile": "phase8_verify_prov_6eca5b.pdf"
+  },
+  {
+    "id": "act-5803586a",
+    "timestamp": "2026-11-15T14:09:04.138Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/convert",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 970,
+    "outputFile": "phase8_verify_base_c05121.pdf"
+  },
+  {
+    "id": "act-b69f5bea",
+    "timestamp": "2026-11-15T14:06:02.209Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_bookmarks_67f7fa.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-dc60037f",
+    "timestamp": "2026-11-15T14:06:02.206Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_cite.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 5
+  },
+  {
+    "id": "act-eefeb852",
+    "timestamp": "2026-11-15T14:06:02.195Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_prov_ed4de8.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-87b7a5ce",
+    "timestamp": "2026-11-15T14:06:02.191Z",
+    "transport": "rest",
+    "method": "DELETE",
+    "routeOrTool": "/api/files/phase8_verify_base_669a00.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "error",
+    "statusCode": 404,
+    "durationMs": 1
+  },
+  {
+    "id": "act-0f7c2102",
+    "timestamp": "2026-11-15T14:06:02.185Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/linux-psi-governor",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 5
+  },
+  {
+    "id": "act-0afa0e4f",
+    "timestamp": "2026-11-15T14:06:02.171Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/build-pdf-bookmarks",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 10,
+    "outputFile": "phase8_verify_bookmarks_67f7fa.pdf"
+  },
+  {
+    "id": "act-ec5a9ed7",
+    "timestamp": "2026-11-15T14:06:02.156Z",
+    "transport": "rest",
+    "method": "GET",
+    "routeOrTool": "/api/pdf-bookmarks/phase8_verify_base_669a00.pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "inspect"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 15,
+    "outputFile": "phase8_verify_base_669a00.pdf"
+  },
+  {
+    "id": "act-61652d57",
+    "timestamp": "2026-11-15T14:06:02.129Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/compile-citations-pdf",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 764,
+    "outputFile": "phase8_verify_cite.pdf"
+  },
+  {
+    "id": "act-bcfee672",
+    "timestamp": "2026-11-15T14:06:01.350Z",
+    "transport": "rest",
+    "method": "POST",
+    "routeOrTool": "/api/compile-citations",
+    "keyId": null,
+    "keyLabel": "Unscoped Client",
+    "scopes": [
+      "convert"
+    ],
+    "status": "ok",
+    "statusCode": 200,
+    "durationMs": 3
+  }
+]

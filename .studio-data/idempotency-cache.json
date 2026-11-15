@@ -1,0 +1,248 @@
+{
+  "/api/convert-markdown::idem-test-1794688167922::a09d1f36d452014f": {
+    "cacheKey": "/api/convert-markdown::idem-test-1794688167922::a09d1f36d452014f",
+    "idempotencyKey": "idem-test-1794688167922",
+    "routeOrTool": "/api/convert-markdown",
+    "createdAt": "2026-11-14T20:29:28.673Z",
+    "statusCode": 200,
+    "responseBody": {
+      "pdfPath": "/app/applet/output/doc_2026-11-14T20-29-28-661Z_eb58c521-f48.pdf",
+      "fileName": "doc_2026-11-14T20-29-28-661Z_eb58c521-f48.pdf",
+      "pages": 1,
+      "fileSize": 13817,
+      "durationMs": 705,
+      "downloadUrl": "/api/download/doc_2026-11-14T20-29-28-661Z_eb58c521-f48.pdf",
+      "metadata": {
+        "title": "Markdown Document"
+      },
+      "pageMetrics": [
+        {
+          "pageNumber": 1,
+          "widthPt": 595.92,
+          "heightPt": 842.88,
+          "widthMm": 210.2,
+          "heightMm": 297.3,
+          "widthIn": 8.28,
+          "heightIn": 11.71,
+          "paperName": "A4",
+          "rotation": 0,
+          "orientation": "portrait"
+        }
+      ],
+      "pageTexts": [
+        {
+          "pageNumber": 1,
+          "text": "Idempotency Test\n124"
+        }
+      ],
+      "mermaidCount": 0,
+      "mathCount": 0,
+      "theme": "technical"
+    }
+  },
+  "/api/convert-markdown::idem-test-1794688167922": {
+    "cacheKey": "/api/convert-markdown::idem-test-1794688167922::a09d1f36d452014f",
+    "idempotencyKey": "idem-test-1794688167922",
+    "routeOrTool": "/api/convert-markdown",
+    "createdAt": "2026-11-14T20:29:28.673Z",
+    "statusCode": 200,
+    "responseBody": {
+      "pdfPath": "/app/applet/output/doc_2026-11-14T20-29-28-661Z_eb58c521-f48.pdf",
+      "fileName": "doc_2026-11-14T20-29-28-661Z_eb58c521-f48.pdf",
+      "pages": 1,
+      "fileSize": 13817,
+      "durationMs": 705,
+      "downloadUrl": "/api/download/doc_2026-11-14T20-29-28-661Z_eb58c521-f48.pdf",
+      "metadata": {
+        "title": "Markdown Document"
+      },
+      "pageMetrics": [
+        {
+          "pageNumber": 1,
+          "widthPt": 595.92,
+          "heightPt": 842.88,
+          "widthMm": 210.2,
+          "heightMm": 297.3,
+          "widthIn": 8.28,
+          "heightIn": 11.71,
+          "paperName": "A4",
+          "rotation": 0,
+          "orientation": "portrait"
+        }
+      ],
+      "pageTexts": [
+        {
+          "pageNumber": 1,
+          "text": "Idempotency Test\n124"
+        }
+      ],
+      "mermaidCount": 0,
+      "mathCount": 0,
+      "theme": "technical"
+    }
+  },
+  "/api/convert-markdown::idem-test-1794688241798::a09d1f36d452014f": {
+    "cacheKey": "/api/convert-markdown::idem-test-1794688241798::a09d1f36d452014f",
+    "idempotencyKey": "idem-test-1794688241798",
+    "routeOrTool": "/api/convert-markdown",
+    "createdAt": "2026-11-14T20:30:42.542Z",
+    "statusCode": 200,
+    "responseBody": {
+      "pdfPath": "/app/applet/output/doc_2026-11-14T20-30-42-521Z_b2c81b4c-b2e.pdf",
+      "fileName": "doc_2026-11-14T20-30-42-521Z_b2c81b4c-b2e.pdf",
+      "pages": 1,
+      "fileSize": 13817,
+      "durationMs": 694,
+      "downloadUrl": "/api/download/doc_2026-11-14T20-30-42-521Z_b2c81b4c-b2e.pdf",
+      "metadata": {
+        "title": "Markdown Document"
+      },
+      "pageMetrics": [
+        {
+          "pageNumber": 1,
+          "widthPt": 595.92,
+          "heightPt": 842.88,
+          "widthMm": 210.2,
+          "heightMm": 297.3,
+          "widthIn": 8.28,
+          "heightIn": 11.71,
+          "paperName": "A4",
+          "rotation": 0,
+          "orientation": "portrait"
+        }
+      ],
+      "pageTexts": [
+        {
+          "pageNumber": 1,
+          "text": "Idempotency Test\n124"
+        }
+      ],
+      "mermaidCount": 0,
+      "mathCount": 0,
+      "theme": "technical"
+    }
+  },
+  "/api/convert-markdown::idem-test-1794688241798": {
+    "cacheKey": "/api/convert-markdown::idem-test-1794688241798::a09d1f36d452014f",
+    "idempotencyKey": "idem-test-1794688241798",
+    "routeOrTool": "/api/convert-markdown",
+    "createdAt": "2026-11-14T20:30:42.542Z",
+    "statusCode": 200,
+    "responseBody": {
+      "pdfPath": "/app/applet/output/doc_2026-11-14T20-30-42-521Z_b2c81b4c-b2e.pdf",
+      "fileName": "doc_2026-11-14T20-30-42-521Z_b2c81b4c-b2e.pdf",
+      "pages": 1,
+      "fileSize": 13817,
+      "durationMs": 694,
+      "downloadUrl": "/api/download/doc_2026-11-14T20-30-42-521Z_b2c81b4c-b2e.pdf",
+      "metadata": {
+        "title": "Markdown Document"
+      },
+      "pageMetrics": [
+        {
+          "pageNumber": 1,
+          "widthPt": 595.92,
+          "heightPt": 842.88,
+          "widthMm": 210.2,
+          "heightMm": 297.3,
+          "widthIn": 8.28,
+          "heightIn": 11.71,
+          "paperName": "A4",
+          "rotation": 0,
+          "orientation": "portrait"
+        }
+      ],
+      "pageTexts": [
+        {
+          "pageNumber": 1,
+          "text": "Idempotency Test\n124"
+        }
+      ],
+      "mermaidCount": 0,
+      "mathCount": 0,
+      "theme": "technical"
+    }
+  },
+  "/api/convert-markdown::idem-test-1794688387475::a09d1f36d452014f": {
+    "cacheKey": "/api/convert-markdown::idem-test-1794688387475::a09d1f36d452014f",
+    "idempotencyKey": "idem-test-1794688387475",
+    "routeOrTool": "/api/convert-markdown",
+    "createdAt": "2026-11-14T20:33:08.213Z",
+    "statusCode": 200,
+    "responseBody": {
+      "pdfPath": "/app/applet/output/doc_2026-11-14T20-33-08-196Z_b217bc1b-5e0.pdf",
+      "fileName": "doc_2026-11-14T20-33-08-196Z_b217bc1b-5e0.pdf",
+      "pages": 1,
+      "fileSize": 13817,
+      "durationMs": 682,
+      "downloadUrl": "/api/download/doc_2026-11-14T20-33-08-196Z_b217bc1b-5e0.pdf",
+      "metadata": {
+        "title": "Markdown Document"
+      },
+      "pageMetrics": [
+        {
+          "pageNumber": 1,
+          "widthPt": 595.92,
+          "heightPt": 842.88,
+          "widthMm": 210.2,
+          "heightMm": 297.3,
+          "widthIn": 8.28,
+          "heightIn": 11.71,
+          "paperName": "A4",
+          "rotation": 0,
+          "orientation": "portrait"
+        }
+      ],
+      "pageTexts": [
+        {
+          "pageNumber": 1,
+          "text": "Idempotency Test\n124"
+        }
+      ],
+      "mermaidCount": 0,
+      "mathCount": 0,
+      "theme": "technical"
+    }
+  },
+  "/api/convert-markdown::idem-test-1794688387475": {
+    "cacheKey": "/api/convert-markdown::idem-test-1794688387475::a09d1f36d452014f",
+    "idempotencyKey": "idem-test-1794688387475",
+    "routeOrTool": "/api/convert-markdown",
+    "createdAt": "2026-11-14T20:33:08.213Z",
+    "statusCode": 200,
+    "responseBody": {
+      "pdfPath": "/app/applet/output/doc_2026-11-14T20-33-08-196Z_b217bc1b-5e0.pdf",
+      "fileName": "doc_2026-11-14T20-33-08-196Z_b217bc1b-5e0.pdf",
+      "pages": 1,
+      "fileSize": 13817,
+      "durationMs": 682,
+      "downloadUrl": "/api/download/doc_2026-11-14T20-33-08-196Z_b217bc1b-5e0.pdf",
+      "metadata": {
+        "title": "Markdown Document"
+      },
+      "pageMetrics": [
+        {
+          "pageNumber": 1,
+          "widthPt": 595.92,
+          "heightPt": 842.88,
+          "widthMm": 210.2,
+          "heightMm": 297.3,
+          "widthIn": 8.28,
+          "heightIn": 11.71,
+          "paperName": "A4",
+          "rotation": 0,
+          "orientation": "portrait"
+        }
+      ],
+      "pageTexts": [
+        {
+          "pageNumber": 1,
+          "text": "Idempotency Test\n124"
+        }
+      ],
+      "mermaidCount": 0,
+      "mathCount": 0,
+      "theme": "technical"
+    }
+  }
+}

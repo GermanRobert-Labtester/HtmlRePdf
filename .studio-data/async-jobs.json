@@ -1,0 +1,15 @@
+[
+  {
+    "jobId": "ajob_460c155c",
+    "toolOrEndpoint": "/api/agent-batch",
+    "requestPayload": {},
+    "status": "failed",
+    "createdAt": "2026-11-15T12:00:17.313Z",
+    "keyId": null,
+    "webhookDeliveries": [],
+    "startedAt": "2026-11-15T12:00:17.320Z",
+    "completedAt": "2026-11-15T12:00:17.323Z",
+    "durationMs": 8,
+    "error": "Provide a non-empty \"requests\" array for /api/agent-batch."
+  }
+]

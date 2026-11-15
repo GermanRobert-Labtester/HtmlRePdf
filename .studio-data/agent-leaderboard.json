@@ -1,0 +1,81 @@
+{
+  "summarize_pdf_for_llm": {
+    "tool": "summarize_pdf_for_llm",
+    "calls": 12,
+    "successes": 12,
+    "failures": 0,
+    "avgLatencyMs": 28,
+    "p95LatencyMs": 42,
+    "totalTokensSaved": 38400,
+    "estimatedCostUsd": 0.012,
+    "lastCalledAt": "2026-01-16T10:12:00.000Z",
+    "latenciesSample": [
+      24,
+      28,
+      31,
+      42
+    ]
+  },
+  "html_to_pdf": {
+    "tool": "html_to_pdf",
+    "calls": 18,
+    "successes": 18,
+    "failures": 0,
+    "avgLatencyMs": 410,
+    "p95LatencyMs": 620,
+    "totalTokensSaved": 4200,
+    "estimatedCostUsd": 0.054,
+    "lastCalledAt": "2026-01-16T10:15:00.000Z",
+    "latenciesSample": [
+      380,
+      410,
+      440,
+      620
+    ]
+  },
+  "stamp_provenance_watermark_pdf": {
+    "tool": "stamp_provenance_watermark_pdf",
+    "calls": 6,
+    "successes": 6,
+    "failures": 0,
+    "avgLatencyMs": 64,
+    "p95LatencyMs": 88,
+    "totalTokensSaved": 1800,
+    "estimatedCostUsd": 0.008,
+    "lastCalledAt": "2026-01-16T10:19:00.000Z",
+    "latenciesSample": [
+      52,
+      64,
+      71,
+      88
+    ]
+  },
+  "generate_advanced_svg_chart": {
+    "tool": "generate_advanced_svg_chart",
+    "calls": 1,
+    "successes": 1,
+    "failures": 0,
+    "avgLatencyMs": 2,
+    "p95LatencyMs": 2,
+    "totalTokensSaved": 0,
+    "estimatedCostUsd": 0.0015,
+    "lastCalledAt": "2026-11-15T14:10:23.170Z",
+    "latenciesSample": [
+      2
+    ]
+  },
+  "get_linux_psi_pressure": {
+    "tool": "get_linux_psi_pressure",
+    "calls": 1,
+    "successes": 1,
+    "failures": 0,
+    "avgLatencyMs": 4,
+    "p95LatencyMs": 4,
+    "totalTokensSaved": 0,
+    "estimatedCostUsd": 0.0015,
+    "lastCalledAt": "2026-11-15T14:10:23.183Z",
+    "latenciesSample": [
+      4
+    ]
+  }
+}

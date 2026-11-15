@@ -1,0 +1,76 @@
+[
+  {
+    "transport": "mcp",
+    "toolOrEndpoint": "get_linux_psi_pressure",
+    "args": {},
+    "coercionsApplied": 0,
+    "status": "ok",
+    "durationMs": 4,
+    "summary": "MCP get_linux_psi_pressure succeeded (0 coercions)",
+    "id": "tr-0097d4f0",
+    "timestamp": "2026-11-15T14:10:23.182Z"
+  },
+  {
+    "transport": "mcp",
+    "toolOrEndpoint": "generate_advanced_svg_chart",
+    "args": {
+      "chartType": "funnel",
+      "title": "Sales Funnel",
+      "series": [
+        {
+          "label": "Leads",
+          "value": 1000
+        },
+        {
+          "label": "Closed",
+          "value": 120
+        }
+      ],
+      "palette": "executive-blue"
+    },
+    "coercionsApplied": 1,
+    "status": "ok",
+    "durationMs": 2,
+    "summary": "MCP generate_advanced_svg_chart succeeded (1 coercions)",
+    "id": "tr-3fb167e0",
+    "timestamp": "2026-11-15T14:10:23.169Z"
+  },
+  {
+    "id": "tr-seed-01",
+    "timestamp": "2026-01-16T10:15:00.000Z",
+    "transport": "mcp",
+    "toolOrEndpoint": "get_linux_runtime_telemetry",
+    "args": {},
+    "coercionsApplied": 0,
+    "status": "ok",
+    "durationMs": 14,
+    "summary": "Captured Linux PSI/cgroup & Chromium warm-pool snapshot"
+  },
+  {
+    "id": "tr-seed-02",
+    "timestamp": "2026-01-16T10:18:30.000Z",
+    "transport": "mcp",
+    "toolOrEndpoint": "generate_advanced_svg_chart",
+    "args": {
+      "chartType": "waterfall",
+      "title": "Q4 ARR Bridge"
+    },
+    "coercionsApplied": 1,
+    "status": "ok",
+    "durationMs": 9,
+    "summary": "Compiled vector waterfall SVG chart (cached in /dev/shm ring)"
+  },
+  {
+    "id": "tr-seed-03",
+    "timestamp": "2026-01-16T10:21:10.000Z",
+    "transport": "mcp",
+    "toolOrEndpoint": "audit_cmyk_ink_density",
+    "args": {
+      "html": "<h1 style=\"color:#09090b\">Audit</h1>"
+    },
+    "coercionsApplied": 0,
+    "status": "ok",
+    "durationMs": 6,
+    "summary": "Audited prepress TAC swatches and emitted GCR safePrintCss"
+  }
+]
