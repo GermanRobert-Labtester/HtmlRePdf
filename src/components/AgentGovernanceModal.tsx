@@ -237,6 +237,12 @@ export const AgentGovernanceModal: React.FC<AgentGovernanceModalProps> = ({
   const [activity, setActivity] = useState<AgentActivityEntry[]>([]);
   const [asyncJobs, setAsyncJobs] = useState<AsyncAgentJobItem[]>([]);
   const [strictAuthLock, setStrictAuthLock] = useState<boolean>(false);
+  const [studioAgentPolicy, setStudioAgentPolicy] = useState<{
+    autoCoercionLevel: string;
+    defaultTokenBudgetCap: number;
+    autoSignReceipts: boolean;
+    semanticCacheDefault: boolean;
+  } | null>(null);
   const [newKeyLabel, setNewKeyLabel] = useState<string>('Claude Desktop Agent');
   const [selectedScopes, setSelectedScopes] = useState<AgentScope[]>(['convert', 'inspect', 'batch']);
   const [toolAllowlistPreset, setToolAllowlistPreset] = useState<string>('*');
@@ -342,6 +348,12 @@ export const AgentGovernanceModal: React.FC<AgentGovernanceModalProps> = ({
   const [astPruningLevel, setAstPruningLevel] = useState<'minimal' | 'aggressive' | 'extreme'>('aggressive');
   const [astCompressResult, setAstCompressResult] = useState<any | null>(null);
 
+  const [footprintPages, setFootprintPages] = useState<number>(5);
+  const [footprintTokens, setFootprintTokens] = useState<number>(2400);
+  const [footprintOutputTokens, setFootprintOutputTokens] = useState<number>(850);
+  const [footprintGreenOpt, setFootprintGreenOpt] = useState<boolean>(true);
+  const [footprintResult, setFootprintResult] = useState<any | null>(null);
+
   const [dlqItems, setDlqItems] = useState<any[]>([]);
   const [dlqStats, setDlqStats] = useState<any | null>(null);
 
@@ -356,10 +368,35 @@ export const AgentGovernanceModal: React.FC<AgentGovernanceModalProps> = ({
   const [selectedMacroName, setSelectedMacroName] = useState<string>('fast-executive-briefing');
   const [macroExecResult, setMacroExecResult] = useState<any | null>(null);
 
+  const [grammarRawInput, setGrammarRawInput] = useState<string>('```json\n{ "fileName": "report", "startNumber": "100", "background": "true", }\n```');
+  const [grammarToolTarget, setGrammarToolTarget] = useState<string>('stamp_bates_numbering_pdf');
+  const [grammarResult, setGrammarResult] = useState<any | null>(null);
+  const [grammarRunning, setGrammarRunning] = useState<boolean>(false);
+  const [grammarError, setGrammarError] = useState<string | null>(null);
+
+  const [visionCritiqueTarget, setVisionCritiqueTarget] = useState<string>('');
+  const [visionDensityMode, setVisionDensityMode] = useState<string>('balanced-corporate');
+  const [visionCritiqueResult, setVisionCritiqueResult] = useState<any | null>(null);
+  const [visionCritiqueRunning, setVisionCritiqueRunning] = useState<boolean>(false);
+  const [visionCritiqueError, setVisionCritiqueError] = useState<string | null>(null);
+
+  const [styleMemories, setStyleMemories] = useState<any[]>([]);
+  const [styleSearchQuery, setStyleSearchQuery] = useState<string>('board financial report style');
+  const [newStyleName, setNewStyleName] = useState<string>('');
+  const [newStyleColor, setNewStyleColor] = useState<string>('#0f2a44');
+  const [newStyleHeading, setNewStyleHeading] = useState<string>('Georgia, serif');
+  const [newStylePageSize, setNewStylePageSize] = useState<string>('A4');
+  const [recalledMemory, setRecalledMemory] = useState<any | null>(null);
+  const [styleRunning, setStyleRunning] = useState<boolean>(false);
+  const [styleError, setStyleError] = useState<string | null>(null);
+
+  const [sseMultiplexerState, setSseMultiplexerState] = useState<any | null>(null);
+  const [isEmittingSse, setIsEmittingSse] = useState<boolean>(false);
+
   const loadGovernance = async () => {
     setIsLoadingGov(true);
     try {
-      const [govRes, jobsRes, locksRes, tracesRes, cbRes, lbRes, scRes, dlqRes, wfqRes, rcpRes, macRes] = await Promise.all([
+      const [govRes, jobsRes, locksRes, tracesRes, cbRes, lbRes, scRes, dlqRes, wfqRes, rcpRes, macRes, styRes, sseRes] = await Promise.all([
         fetch('/api/agent-governance/status', { headers: { 'X-Studio-UI': '1' } }),
         fetch('/api/agent-jobs', { headers: { 'X-Studio-UI': '1' } }),
         fetch('/api/agent-locks', { headers: { 'X-Studio-UI': '1' } }),
@@ -371,27 +408,42 @@ export const AgentGovernanceModal: React.FC<AgentGovernanceModalProps> = ({
         fetch('/api/agent-wfq-scheduler', { headers: { 'X-Studio-UI': '1' } }),
         fetch('/api/agent-receipts', { headers: { 'X-Studio-UI': '1' } }),
         fetch('/api/agent-macros', { headers: { 'X-Studio-UI': '1' } }),
+        fetch('/api/agent-style-memory', { headers: { 'X-Studio-UI': '1' } }),
+        fetch('/api/agent-sse-progress', { headers: { 'X-Studio-UI': '1' } }),
       ]);
       if (scRes.ok) setCacheStats(await scRes.json());
       if (dlqRes.ok) {
         const d = await dlqRes.json();
         setDlqStats(d);
-        setDlqItems(d.deadLetterItems || []);
+        setDlqItems(Array.isArray(d.deadLetterItems) ? d.deadLetterItems : []);
       }
       if (wfqRes.ok) setWfqQueueState(await wfqRes.json());
       if (rcpRes.ok) {
         const r = await rcpRes.json();
-        setReceiptsLedger(r.receipts || []);
+        const receiptsList = Array.isArray(r.receipts)
+          ? r.receipts
+          : Array.isArray(r.receipts?.receipts)
+          ? r.receipts.receipts
+          : [];
+        setReceiptsLedger(receiptsList);
       }
       if (macRes.ok) {
         const m = await macRes.json();
-        setMacroList(m.macros || []);
+        setMacroList(Array.isArray(m.macros) ? m.macros : Array.isArray(m.macros?.macros) ? m.macros.macros : []);
+      }
+      if (styRes.ok) {
+        const s = await styRes.json();
+        setStyleMemories(Array.isArray(s.memories) ? s.memories : Array.isArray(s.memories?.memories) ? s.memories.memories : []);
+      }
+      if (sseRes.ok) {
+        setSseMultiplexerState(await sseRes.json());
       }
       if (govRes.ok) {
         const data = await govRes.json();
         setKeys(data.keys || []);
         setActivity(data.activity || []);
         setStrictAuthLock(Boolean(data.settings?.requireKeyForExternalAgents));
+        if (data.studioAgentPolicy) setStudioAgentPolicy(data.studioAgentPolicy);
       }
       if (jobsRes.ok) {
         const jd = await jobsRes.json();
@@ -444,6 +496,33 @@ export const AgentGovernanceModal: React.FC<AgentGovernanceModalProps> = ({
       if (latestFileName) setShareFileName(latestFileName);
     }
   }, [isOpen, latestFileName]);
+
+  const runFootprintEstimate = async (pages: number, inTokens: number, outTokens: number, green: boolean) => {
+    try {
+      const res = await fetch('/api/agent-compute-footprint', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Studio-UI': '1' },
+        body: JSON.stringify({
+          toolNames: ['html_to_pdf'],
+          pageCount: pages,
+          inputTokens: inTokens,
+          outputTokens: outTokens,
+          regionGridIntensityGCo2PerKwh: 285,
+          enableGreenOptimizations: green,
+        }),
+      });
+      if (res.ok) setFootprintResult(await res.json());
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen && !footprintResult) {
+      runFootprintEstimate(5, 2400, 850, true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen && activeTab === 'connect') {
@@ -1011,6 +1090,23 @@ export const AgentGovernanceModal: React.FC<AgentGovernanceModalProps> = ({
                   {strictAuthLock ? 'Strict Lock: ON' : 'Enable Strict Lock'}
                 </button>
               </div>
+
+              {studioAgentPolicy && (
+                <div
+                  data-testid="agent-governance-studio-policy"
+                  className="p-3 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/70 dark:bg-indigo-950/30 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                >
+                  <span className="font-semibold text-indigo-800 dark:text-indigo-200">
+                    Studio Settings Agent Policy
+                  </span>
+                  <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                    <span>Coercion: <strong>{studioAgentPolicy.autoCoercionLevel}</strong></span>
+                    <span>Budget Cap: <strong>{studioAgentPolicy.defaultTokenBudgetCap.toLocaleString()}</strong> tok</span>
+                    <span>Auto-Sign: <strong>{studioAgentPolicy.autoSignReceipts ? 'ON' : 'OFF'}</strong></span>
+                    <span>SimHash Cache: <strong>{studioAgentPolicy.semanticCacheDefault ? 'ON' : 'OFF'}</strong></span>
+                  </div>
+                </div>
+              )}
 
               {/* Create Scoped Agent Key */}
               <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 space-y-3">
@@ -1990,6 +2086,103 @@ export const AgentGovernanceModal: React.FC<AgentGovernanceModalProps> = ({
                   )}
                 </div>
 
+                {/* C5b. Compute & Carbon Footprint Estimator */}
+                <div
+                  data-testid="agent-compute-footprint-panel"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2 bg-slate-50 dark:bg-slate-900/40"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                      C5b. Compute &amp; Carbon Footprint Estimator
+                    </span>
+                    <span className="text-[10px] text-teal-600 font-mono">Cost &amp; CO2e</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    <label className="text-[11px] text-slate-600 dark:text-slate-400">
+                      Page Count
+                      <input
+                        type="number"
+                        min={1}
+                        value={footprintPages}
+                        onChange={(e) => setFootprintPages(Math.max(1, Math.floor(Number(e.target.value) || 1)))}
+                        className="mt-0.5 w-full px-2.5 py-1 text-[11px] font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 tabular-nums"
+                      />
+                    </label>
+                    <label className="text-[11px] text-slate-600 dark:text-slate-400">
+                      Input Tokens
+                      <input
+                        type="number"
+                        min={0}
+                        value={footprintTokens}
+                        onChange={(e) => setFootprintTokens(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                        className="mt-0.5 w-full px-2.5 py-1 text-[11px] font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 tabular-nums"
+                      />
+                    </label>
+                    <label className="text-[11px] text-slate-600 dark:text-slate-400">
+                      Output Tokens
+                      <input
+                        type="number"
+                        min={0}
+                        value={footprintOutputTokens}
+                        onChange={(e) => setFootprintOutputTokens(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                        className="mt-0.5 w-full px-2.5 py-1 text-[11px] font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 tabular-nums"
+                      />
+                    </label>
+                  </div>
+                  <label className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+                    <input
+                      type="checkbox"
+                      checked={footprintGreenOpt}
+                      onChange={(e) => setFootprintGreenOpt(e.target.checked)}
+                    />
+                    Apply Green Cache + AST Pruning
+                  </label>
+                  <button
+                    type="button"
+                    data-testid="agent-footprint-calc-btn"
+                    onClick={async () => {
+                      await runFootprintEstimate(footprintPages, footprintTokens, footprintOutputTokens, footprintGreenOpt);
+                      onNotify?.('Footprint estimated');
+                    }}
+                    className="px-3 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded text-[11px] font-semibold"
+                  >
+                    Calculate Compute &amp; Carbon Footprint
+                  </button>
+                  {footprintResult && (
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-center">
+                        <div className="rounded border border-slate-200 dark:border-slate-800 p-1.5">
+                          <div className="text-[10px] text-slate-500">CPU Time</div>
+                          <div className="text-[12px] font-mono tabular-nums">{footprintResult.cpuTimeMs} ms</div>
+                        </div>
+                        <div className="rounded border border-slate-200 dark:border-slate-800 p-1.5">
+                          <div className="text-[10px] text-slate-500">Energy</div>
+                          <div className="text-[12px] font-mono tabular-nums">{footprintResult.estimatedEnergyMilliWattHours} mWh</div>
+                        </div>
+                        <div className="rounded border border-slate-200 dark:border-slate-800 p-1.5">
+                          <div className="text-[10px] text-slate-500">Carbon</div>
+                          <div className="text-[12px] font-mono tabular-nums">{footprintResult.carbonMgCo2e} mgCO2e</div>
+                        </div>
+                        <div className="rounded border border-slate-200 dark:border-slate-800 p-1.5">
+                          <div className="text-[10px] text-slate-500">Token Cost</div>
+                          <div className="text-[12px] font-mono tabular-nums">${footprintResult.estimatedTokenCostUsd}</div>
+                        </div>
+                        <div className="rounded border border-slate-200 dark:border-slate-800 p-1.5">
+                          <div className="text-[10px] text-slate-500">Green Savings</div>
+                          <div className="text-[12px] font-mono tabular-nums">{footprintResult.carbonSavedPercent}%</div>
+                        </div>
+                      </div>
+                      {Array.isArray(footprintResult.greenRecommendations) && footprintResult.greenRecommendations.length > 0 && (
+                        <ul className="list-disc pl-5 text-[11px] text-slate-600 dark:text-slate-400 space-y-0.5">
+                          {footprintResult.greenRecommendations.map((rec: string, i: number) => (
+                            <li key={i}>{rec}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 {/* C6. Dead-Letter Queue (DLQ) & Autonomous Self-Repair */}
                 <div
                   data-testid="agent-dlq-panel"
@@ -2180,6 +2373,507 @@ export const AgentGovernanceModal: React.FC<AgentGovernanceModalProps> = ({
                       {JSON.stringify(macroExecResult, null, 2)}
                     </pre>
                   )}
+                </div>
+
+                {/* C1. JSON-Schema Strict Output Grammar Enforcer */}
+                <div
+                  data-testid="agent-grammar-enforcer-panel"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2 bg-slate-50 dark:bg-slate-900/40"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                      C1. Grammar Enforcer &amp; Malformed JSON Repair
+                    </span>
+                    <span className="text-[10px] text-indigo-600 font-mono">
+                      {grammarResult ? `${grammarResult.repairsApplied?.length || 0} repairs / ${grammarResult.typeCoercionsCount || 0} coercions` : 'Strict Schema Grammar'}
+                    </span>
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={grammarRawInput}
+                    onChange={(e) => setGrammarRawInput(e.target.value)}
+                    spellCheck={false}
+                    className="w-full p-2 text-[10px] font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={grammarToolTarget}
+                      onChange={(e) => setGrammarToolTarget(e.target.value)}
+                      className="flex-1 px-2.5 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono"
+                    >
+                      <option value="stamp_bates_numbering_pdf">stamp_bates_numbering_pdf</option>
+                      <option value="convert_markdown">convert_markdown</option>
+                      <option value="html_to_pdf">html_to_pdf</option>
+                      <option value="build_executive_cover_and_slipsheets_pdf">build_executive_cover_and_slipsheets_pdf</option>
+                    </select>
+                    <button
+                      type="button"
+                      data-testid="agent-grammar-enforce-btn"
+                      disabled={grammarRunning}
+                      onClick={async () => {
+                        setGrammarRunning(true);
+                        setGrammarError(null);
+                        try {
+                          const res = await fetch('/api/agent-grammar-enforce', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-Studio-UI': '1' },
+                            body: JSON.stringify({ rawInput: grammarRawInput, targetToolName: grammarToolTarget }),
+                          });
+                          const data = await res.json();
+                          setGrammarResult(data);
+                          onNotify?.(`Grammar enforcement ${data.valid ? 'succeeded' : 'completed with warnings'} (${data.repairsApplied?.length || 0} repairs)`);
+                        } catch (err: any) {
+                          setGrammarError(err.message || 'Grammar enforcement failed');
+                        } finally {
+                          setGrammarRunning(false);
+                        }
+                      }}
+                      className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded text-[11px] font-semibold"
+                    >
+                      {grammarRunning ? 'Enforcing…' : 'Enforce Grammar & Repair JSON'}
+                    </button>
+                    {grammarResult && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(JSON.stringify(grammarResult.repairedJson, null, 2));
+                            onNotify?.('Copied repaired JSON to clipboard');
+                          } catch {
+                            onNotify?.('Clipboard copy failed');
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px]"
+                      >
+                        Copy Repaired JSON
+                      </button>
+                    )}
+                  </div>
+                  {grammarError && (
+                    <div className="text-[11px] text-red-600 dark:text-red-400">{grammarError}</div>
+                  )}
+                  {grammarResult && (
+                    <div className="space-y-1.5">
+                      <pre className="p-2 bg-slate-950 text-emerald-400 rounded text-[10px] overflow-x-auto max-h-24">
+                        {JSON.stringify(grammarResult.repairedJson, null, 2)}
+                      </pre>
+                      <div className="text-[10px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                        valid={String(grammarResult.valid)} coercions={grammarResult.typeCoercionsCount} missingFilled={(grammarResult.missingFieldsFilled || []).join(', ') || 'none'} hash={grammarResult.schemaHash}
+                      </div>
+                      <ul className="text-[10px] font-mono text-slate-600 dark:text-slate-400 space-y-0.5">
+                        {(grammarResult.repairsApplied || []).map((repair: string, idx: number) => (
+                          <li key={idx}>• {repair}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                {/* C2. Vision Layout Critic & Bounding-Box Density Report */}
+                <div
+                  data-testid="agent-vision-critic-panel"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2 bg-slate-50 dark:bg-slate-900/40"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                      C2. Vision Layout Critic &amp; Density Report
+                    </span>
+                    <span className="text-[10px] text-indigo-600 font-mono tabular-nums">
+                      {visionCritiqueResult ? `score ${visionCritiqueResult.layoutScore} / whitespace ${visionCritiqueResult.whitespacePercent}%` : 'Bounding-Box Critique'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={visionCritiqueTarget}
+                      onChange={(e) => setVisionCritiqueTarget(e.target.value)}
+                      placeholder="fileName in /output (blank = sample HTML)"
+                      spellCheck={false}
+                      className="flex-1 px-2.5 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono"
+                    />
+                    <select
+                      value={visionDensityMode}
+                      onChange={(e) => setVisionDensityMode(e.target.value)}
+                      className="px-2.5 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    >
+                      <option value="airy-editorial">Airy Editorial</option>
+                      <option value="balanced-corporate">Balanced Corporate</option>
+                      <option value="high-density-data">High-Density Data</option>
+                    </select>
+                    <button
+                      type="button"
+                      data-testid="agent-vision-critique-btn"
+                      disabled={visionCritiqueRunning}
+                      onClick={async () => {
+                        setVisionCritiqueRunning(true);
+                        setVisionCritiqueError(null);
+                        try {
+                          const body: any = { targetDensity: visionDensityMode };
+                          if (visionCritiqueTarget.trim()) body.fileName = visionCritiqueTarget.trim();
+                          else body.html = '<h1>Sample Report</h1><p>Sample body copy for density estimation.</p><table><tr><td>a</td><td>b</td></tr></table>';
+                          const res = await fetch('/api/agent-vision-critique', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-Studio-UI': '1' },
+                            body: JSON.stringify(body),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) throw new Error(data.error || 'Vision critique failed');
+                          setVisionCritiqueResult(data);
+                          onNotify?.(`Vision critique scored ${data.layoutScore} (${(data.detectedDefects || []).length} defects)`);
+                        } catch (err: any) {
+                          setVisionCritiqueError(err.message || 'Vision critique failed');
+                        } finally {
+                          setVisionCritiqueRunning(false);
+                        }
+                      }}
+                      className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded text-[11px] font-semibold"
+                    >
+                      {visionCritiqueRunning ? 'Critiquing…' : 'Run Vision Layout Critique'}
+                    </button>
+                  </div>
+                  {visionCritiqueError && (
+                    <div className="text-[11px] text-red-600 dark:text-red-400">{visionCritiqueError}</div>
+                  )}
+                  {visionCritiqueResult && (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                        score={visionCritiqueResult.layoutScore} whitespace={visionCritiqueResult.whitespacePercent}% ink={visionCritiqueResult.inkDensityPercent}% selfCorrection={String(visionCritiqueResult.agentSelfCorrectionReady)}
+                      </div>
+                      <div className="text-[10px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                        header={visionCritiqueResult.zoneBalance?.headerPct}% body={visionCritiqueResult.zoneBalance?.bodyPct}% footer={visionCritiqueResult.zoneBalance?.footerPct}% margins={visionCritiqueResult.zoneBalance?.marginsPct}%
+                      </div>
+                      {(visionCritiqueResult.detectedDefects || []).length === 0 ? (
+                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                          Layout nominal for {visionCritiqueResult.targetDensity} — no defects detected.
+                        </div>
+                      ) : (
+                        <ul className="text-[10px] font-mono text-slate-600 dark:text-slate-400 space-y-0.5">
+                          {(visionCritiqueResult.detectedDefects || []).map((defect: any, idx: number) => (
+                            <li key={idx}>
+                              • [{defect.zone}] {defect.defectType} ({defect.severity}) [{(defect.boundingBox || []).join(', ')}] — {defect.fixCss}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <pre className="p-2 bg-slate-950 text-sky-300 rounded text-[10px] overflow-x-auto max-h-24">
+                        {visionCritiqueResult.autoPatchCss}
+                      </pre>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(visionCritiqueResult.autoPatchCss || '');
+                            onNotify?.('Copied remediation CSS to clipboard');
+                          } catch {
+                            onNotify?.('Clipboard copy failed');
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px]"
+                      >
+                        Copy Remediation CSS
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Episodic Style Memory & Brand Preference Vector Store */}
+                <div
+                  data-testid="agent-style-memory-panel"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2 bg-slate-50 dark:bg-slate-900/40"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                      Episodic Style Memory &amp; Brand Preference Store
+                    </span>
+                    <span className="text-[10px] text-teal-600 font-mono tabular-nums">
+                      {styleMemories.length} Profiles Stored
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={styleSearchQuery}
+                      onChange={(e) => setStyleSearchQuery(e.target.value)}
+                      placeholder='e.g. "board financial report style"'
+                      spellCheck={false}
+                      className="flex-1 px-2.5 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono"
+                    />
+                    <button
+                      type="button"
+                      data-testid="agent-style-recall-btn"
+                      disabled={styleRunning}
+                      onClick={async () => {
+                        setStyleRunning(true);
+                        setStyleError(null);
+                        try {
+                          const res = await fetch('/api/agent-style-memory', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-Studio-UI': '1' },
+                            body: JSON.stringify({ action: 'recall', query: styleSearchQuery }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) throw new Error(data.error || 'Style recall failed');
+                          setRecalledMemory(data.match || null);
+                          onNotify?.(`Recalled style "${data.match?.profileName || 'none'}" (score ${data.match?.similarityScore ?? 0})`);
+                        } catch (err: any) {
+                          setStyleError(err.message || 'Style recall failed');
+                        } finally {
+                          setStyleRunning(false);
+                        }
+                      }}
+                      className="px-3 py-1 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white rounded text-[11px] font-semibold"
+                    >
+                      {styleRunning ? 'Recalling…' : 'Recall Style by Intent'}
+                    </button>
+                  </div>
+                  {styleError && (
+                    <div className="text-[11px] text-red-600 dark:text-red-400">{styleError}</div>
+                  )}
+                  {recalledMemory && (
+                    <div className="p-2 rounded border border-teal-200 dark:border-teal-500/30 bg-white dark:bg-slate-950 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="inline-block w-4 h-4 rounded border border-slate-300"
+                          style={{ backgroundColor: recalledMemory.brandPrimaryHex }}
+                        />
+                        <span
+                          className="inline-block w-4 h-4 rounded border border-slate-300"
+                          style={{ backgroundColor: recalledMemory.brandSecondaryHex }}
+                        />
+                        <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">
+                          {recalledMemory.profileName}
+                        </span>
+                        <span className="text-[10px] font-mono tabular-nums text-teal-600">
+                          score {recalledMemory.similarityScore}
+                        </span>
+                      </div>
+                      <pre className="p-2 bg-slate-950 text-teal-300 rounded text-[10px] overflow-x-auto max-h-24">
+                        {recalledMemory.synthesizedCss}
+                      </pre>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(recalledMemory.synthesizedCss || '');
+                            onNotify?.('Copied style CSS to clipboard');
+                          } catch {
+                            onNotify?.('Clipboard copy failed');
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px]"
+                      >
+                        Copy Style CSS
+                      </button>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={newStyleName}
+                      onChange={(e) => setNewStyleName(e.target.value)}
+                      placeholder="Profile Name"
+                      spellCheck={false}
+                      className="flex-1 px-2.5 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    />
+                    <input
+                      value={newStyleColor}
+                      onChange={(e) => setNewStyleColor(e.target.value)}
+                      placeholder="#0f2a44"
+                      spellCheck={false}
+                      className="w-24 px-2.5 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono"
+                    />
+                    <select
+                      value={newStyleHeading}
+                      onChange={(e) => setNewStyleHeading(e.target.value)}
+                      className="px-2.5 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    >
+                      <option value="Georgia, serif">Georgia, serif</option>
+                      <option value="Helvetica, Arial, sans-serif">Helvetica / Arial</option>
+                      <option value="&quot;Times New Roman&quot;, serif">Times New Roman</option>
+                    </select>
+                    <select
+                      value={newStylePageSize}
+                      onChange={(e) => setNewStylePageSize(e.target.value)}
+                      className="px-2.5 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    >
+                      <option value="A4">A4</option>
+                      <option value="Letter">Letter</option>
+                      <option value="Legal">Legal</option>
+                    </select>
+                    <button
+                      type="button"
+                      data-testid="agent-style-store-btn"
+                      disabled={styleRunning}
+                      onClick={async () => {
+                        setStyleRunning(true);
+                        setStyleError(null);
+                        try {
+                          const res = await fetch('/api/agent-style-memory', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-Studio-UI': '1' },
+                            body: JSON.stringify({
+                              action: 'store',
+                              profileName: newStyleName,
+                              brandPrimaryHex: newStyleColor,
+                              fontHeading: newStyleHeading,
+                              preferredPageSize: newStylePageSize,
+                            }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) throw new Error(data.error || 'Style store failed');
+                          const listRes = await fetch('/api/agent-style-memory', { headers: { 'X-Studio-UI': '1' } });
+                          if (listRes.ok) {
+                            const list = await listRes.json();
+                            setStyleMemories(list.memories || []);
+                          }
+                          setNewStyleName('');
+                          onNotify?.(`Stored brand memory "${data.stored?.profileName}"`);
+                        } catch (err: any) {
+                          setStyleError(err.message || 'Style store failed');
+                        } finally {
+                          setStyleRunning(false);
+                        }
+                      }}
+                      className="px-3 py-1 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white rounded text-[11px] font-semibold"
+                    >
+                      Save Memory
+                    </button>
+                  </div>
+                  <ul className="space-y-1.5">
+                    {styleMemories.map((mem: any) => (
+                      <li key={mem.memoryId} className="p-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="inline-block w-4 h-4 rounded border border-slate-300"
+                            style={{ backgroundColor: mem.brandPrimaryHex }}
+                          />
+                          <span
+                            className="inline-block w-4 h-4 rounded border border-slate-300"
+                            style={{ backgroundColor: mem.brandSecondaryHex }}
+                          />
+                          <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">
+                            {mem.profileName}
+                          </span>
+                          <span className="text-[10px] font-mono text-slate-500">
+                            {mem.fontHeading} / {mem.fontBody} · {mem.preferredPageSize}
+                          </span>
+                          <span className="text-[10px] font-mono tabular-nums text-teal-600">
+                            score {mem.similarityScore}
+                          </span>
+                          <span className="flex-1" />
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(mem.synthesizedCss || '');
+                                onNotify?.(`Copied CSS for "${mem.profileName}"`);
+                              } catch {
+                                onNotify?.('Clipboard copy failed');
+                              }
+                            }}
+                            className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-[10px]"
+                          >
+                            Copy CSS
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const res = await fetch('/api/agent-style-memory', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json', 'X-Studio-UI': '1' },
+                                  body: JSON.stringify({ action: 'delete', memoryId: mem.memoryId }),
+                                });
+                                const data = await res.json();
+                                if (!res.ok) throw new Error(data.error || 'Delete failed');
+                                setStyleMemories((prev) => prev.filter((m: any) => m.memoryId !== mem.memoryId));
+                                onNotify?.(`Deleted brand memory "${mem.profileName}"`);
+                              } catch (err: any) {
+                                setStyleError(err.message || 'Delete failed');
+                              }
+                            }}
+                            className="px-2 py-0.5 rounded border border-red-300 dark:border-red-700 text-red-600 text-[10px]"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                        <pre className="p-1.5 bg-slate-950 text-teal-300/80 rounded text-[10px] overflow-x-auto max-h-16">
+                          {mem.synthesizedCss}
+                        </pre>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Agent Streaming SSE Progress Multiplexer */}
+                <div
+                  data-testid="agent-sse-multiplexer-panel"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2 bg-slate-50 dark:bg-slate-900/40"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                      Agent Streaming SSE Progress Multiplexer
+                    </span>
+                    <span className="text-[10px] text-sky-600 font-mono tabular-nums">
+                      {sseMultiplexerState?.totalEventsEmitted ?? 0} Events Emitted · {sseMultiplexerState?.activeSubscribersCount ?? 0} Active Subscribers
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    SSE Endpoint URI:{' '}
+                    <code className="font-mono text-sky-600">/api/agent-sse-progress?stream=1</code>
+                    {' '}· {sseMultiplexerState?.recentStreams?.length ?? 0} Multiplexed Streams
+                  </div>
+                  {sseMultiplexerState?.recentStreams?.length ? (
+                    <div className="space-y-2">
+                      <div className="flex h-2.5 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                        {(sseMultiplexerState.recentStreams[sseMultiplexerState.recentStreams.length - 1].events || []).map((ev: any) => (
+                          <div
+                            key={ev.eventId}
+                            title={`${ev.stageKey} — ${ev.percentComplete}%`}
+                            className="h-full bg-sky-500 dark:bg-sky-400 border-r border-white/60 dark:border-slate-950/60 last:border-r-0"
+                            style={{ width: `${Math.max(100 / 6, 0)}%`, opacity: 0.45 + (ev.stageIndex / 6) * 0.55 }}
+                          />
+                        ))}
+                      </div>
+                      <ul className="space-y-1">
+                        {(sseMultiplexerState.recentStreams[sseMultiplexerState.recentStreams.length - 1].events || []).map((ev: any) => (
+                          <li key={ev.eventId} className="flex items-center gap-2 text-[11px]">
+                            <span className="font-mono text-slate-700 dark:text-slate-300">{ev.stageKey}</span>
+                            <span className="flex-1" />
+                            <span className="font-mono tabular-nums text-sky-600">{ev.percentComplete}%</span>
+                            <span className="font-mono tabular-nums text-slate-500">{ev.elapsedMs}ms</span>
+                            <span className="font-mono tabular-nums text-slate-500">{ev.memoryUsedMb}MB</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <div className="text-[11px] text-slate-500">No multiplexed streams yet — emit one to populate the milestone timeline.</div>
+                  )}
+                  <button
+                    type="button"
+                    data-testid="agent-sse-emit-btn"
+                    disabled={isEmittingSse}
+                    onClick={async () => {
+                      setIsEmittingSse(true);
+                      try {
+                        const res = await fetch('/api/agent-sse-progress/emit', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json', 'X-Studio-UI': '1' },
+                          body: JSON.stringify({ jobName: 'agent-progress-demo' }),
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.error || 'SSE emit failed');
+                        const snap = await fetch('/api/agent-sse-progress', { headers: { 'X-Studio-UI': '1' } });
+                        if (snap.ok) setSseMultiplexerState(await snap.json());
+                        onNotify?.(`Emitted SSE stream "${data.stream?.streamId}" (${data.stream?.events?.length ?? 6} stages)`);
+                      } catch (err: any) {
+                        onNotify?.(err.message || 'SSE emit failed');
+                      } finally {
+                        setIsEmittingSse(false);
+                      }
+                    }}
+                    className="px-3 py-1 bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white rounded text-[11px] font-semibold"
+                  >
+                    {isEmittingSse ? 'Emitting…' : 'Emit Multiplexed SSE Job Stream'}
+                  </button>
                 </div>
               </div>
             </div>

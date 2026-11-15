@@ -77,5 +77,42 @@
     "latenciesSample": [
       4
     ]
+  },
+  "enforce_agent_json_grammar": {
+    "tool": "enforce_agent_json_grammar",
+    "calls": 9,
+    "successes": 7,
+    "failures": 2,
+    "avgLatencyMs": 2,
+    "p95LatencyMs": 4,
+    "totalTokensSaved": 0,
+    "estimatedCostUsd": 0.0135,
+    "lastCalledAt": "2026-11-15T22:06:53.347Z",
+    "latenciesSample": [
+      4,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "critique_pdf_page_layout_vision": {
+    "tool": "critique_pdf_page_layout_vision",
+    "calls": 2,
+    "successes": 2,
+    "failures": 0,
+    "avgLatencyMs": 1,
+    "p95LatencyMs": 1,
+    "totalTokensSaved": 0,
+    "estimatedCostUsd": 0.003,
+    "lastCalledAt": "2026-11-15T22:06:53.567Z",
+    "latenciesSample": [
+      1,
+      1
+    ]
   }
 }

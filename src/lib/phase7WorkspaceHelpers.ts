@@ -56,7 +56,9 @@ export type WorkspaceLayoutMode =
   | 'fedora-kernel-noc'
   | 'magazine-spread-facing'
   | 'dataroom-binder-desk'
-  | 'prepress-separation-bench';
+  | 'prepress-separation-bench'
+  | 'contract-redline-bench'
+  | 'scientific-stem-workbench';
 
 export const WORKSPACE_LAYOUT_MODES: Array<{
   id: WorkspaceLayoutMode;
@@ -76,6 +78,8 @@ export const WORKSPACE_LAYOUT_MODES: Array<{
   { id: 'magazine-spread-facing', label: 'Facing Spread Studio', shortcut: 'Alt+0', description: 'Dual-page verso/recto spread preview with spine fold & gutter simulation' },
   { id: 'dataroom-binder-desk', label: 'Data-Room Binder Desk', shortcut: 'Alt+-', description: 'Deal-room exhibit tabs, Bates stamp verification, and multi-document scratchpad' },
   { id: 'prepress-separation-bench', label: 'Prepress Separation Bench', shortcut: 'Alt+=', description: 'Spot-color plates, Pantone/foil preview, and CMYK ink density inspection' },
+  { id: 'contract-redline-bench', label: 'Contract Redline Bench', shortcut: 'Alt+[', description: 'Legal clause risk matrix, X.509 signing, and redline diff cockpit' },
+  { id: 'scientific-stem-workbench', label: 'Scientific STEM Workbench', shortcut: 'Alt+]', description: 'KaTeX equations, parametric plots, and geospatial grid workbench' },
 ];
 
 export interface WorkspaceSnapshot {

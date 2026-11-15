@@ -151,7 +151,7 @@ export const LinuxTelemetryDrawer: React.FC<LinuxTelemetryDrawerProps> = ({
   const [selectedChromiumProfile, setSelectedChromiumProfile] = useState<string>('standard-container');
   const [imageInspectReport, setImageInspectReport] = useState<any | null>(null);
 
-  // Phase 9 Fedora Linux Subsystems (B1-B11)
+  // Phase 9 Fedora Linux Subsystems (B1-B11 + resolved-dns)
   const [fedoraScopes, setFedoraScopes] = useState<any>(null);
   const [fedoraSelinux, setFedoraSelinux] = useState<any>(null);
   const [fedoraRpm, setFedoraRpm] = useState<any>(null);
@@ -163,6 +163,14 @@ export const LinuxTelemetryDrawer: React.FC<LinuxTelemetryDrawerProps> = ({
   const [fedoraAuditd, setFedoraAuditd] = useState<any>(null);
   const [fedoraOomd, setFedoraOomd] = useState<any>(null);
   const [fedoraCrypto, setFedoraCrypto] = useState<any>(null);
+  const [fedoraResolvedDns, setFedoraResolvedDns] = useState<any>(null);
+  const [podmanQuadlet, setPodmanQuadlet] = useState<any>(null);
+  const [tpm2Attestation, setTpm2Attestation] = useState<any>(null);
+  const [chronyNts, setChronyNts] = useState<any>(null);
+  const [nftablesSandbox, setNftablesSandbox] = useState<any>(null);
+  const [ebpfProfile, setEbpfProfile] = useState<any>(null);
+  const [journaldAudit, setJournaldAudit] = useState<any>(null);
+  const [journaldPriority, setJournaldPriority] = useState<string>('all');
   const [fedoraActionLoading, setFedoraActionLoading] = useState<string | null>(null);
 
   const loadFedoraSubsystems = async () => {
@@ -179,6 +187,13 @@ export const LinuxTelemetryDrawer: React.FC<LinuxTelemetryDrawerProps> = ({
         auditdRes,
         oomdRes,
         cryptoRes,
+        resolvedDnsRes,
+        podmanQuadletRes,
+        tpm2AttestationRes,
+        chronyNtsRes,
+        nftablesSandboxRes,
+        ebpfProfileRes,
+        journaldAuditRes,
       ] = await Promise.all([
         fetch('/api/fedora/systemd-scopes'),
         fetch('/api/fedora/selinux-audit'),
@@ -191,6 +206,13 @@ export const LinuxTelemetryDrawer: React.FC<LinuxTelemetryDrawerProps> = ({
         fetch('/api/fedora/auditd-anomalies'),
         fetch('/api/fedora/oomd-shield'),
         fetch('/api/fedora/crypto-policy'),
+        fetch('/api/fedora/resolved-dns'),
+        fetch('/api/fedora/podman-quadlet'),
+        fetch('/api/fedora/tpm2-attestation'),
+        fetch('/api/fedora/chrony-nts'),
+        fetch('/api/fedora/nftables-sandbox'),
+        fetch('/api/fedora/ebpf-profiler'),
+        fetch('/api/fedora/journald-audit'),
       ]);
       if (scopesRes.ok) setFedoraScopes(await scopesRes.json());
       if (selinuxRes.ok) setFedoraSelinux(await selinuxRes.json());
@@ -203,6 +225,13 @@ export const LinuxTelemetryDrawer: React.FC<LinuxTelemetryDrawerProps> = ({
       if (auditdRes.ok) setFedoraAuditd(await auditdRes.json());
       if (oomdRes.ok) setFedoraOomd(await oomdRes.json());
       if (cryptoRes.ok) setFedoraCrypto(await cryptoRes.json());
+      if (resolvedDnsRes.ok) setFedoraResolvedDns(await resolvedDnsRes.json());
+      if (podmanQuadletRes.ok) setPodmanQuadlet(await podmanQuadletRes.json());
+      if (tpm2AttestationRes.ok) setTpm2Attestation(await tpm2AttestationRes.json());
+      if (chronyNtsRes.ok) setChronyNts(await chronyNtsRes.json());
+      if (nftablesSandboxRes.ok) setNftablesSandbox(await nftablesSandboxRes.json());
+      if (ebpfProfileRes.ok) setEbpfProfile(await ebpfProfileRes.json());
+      if (journaldAuditRes.ok) setJournaldAudit(await journaldAuditRes.json());
     } catch {
       // non-fatal
     }
@@ -272,7 +301,14 @@ export const LinuxTelemetryDrawer: React.FC<LinuxTelemetryDrawerProps> = ({
   useEffect(() => {
     loadAll();
     const timer = setInterval(loadAll, isExpanded ? 5000 : 18000);
-    return () => clearInterval(timer);
+    const onSettingsSynced = () => {
+      void loadFedoraSubsystems();
+    };
+    window.addEventListener('studio-settings-synced', onSettingsSynced);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('studio-settings-synced', onSettingsSynced);
+    };
   }, [isExpanded]);
 
   useEffect(() => {
@@ -463,7 +499,7 @@ export const LinuxTelemetryDrawer: React.FC<LinuxTelemetryDrawerProps> = ({
                   { id: 'telemetry', label: '/proc, cgroups v2 & /dev/shm' },
                   {
                     id: 'fedora',
-                    label: 'Fedora Kernel & Subsystems (11)',
+                    label: 'Fedora Kernel & Subsystems (18)',
                     testId: 'fedora-subsystems-tab',
                   },
                   {
@@ -1524,6 +1560,756 @@ export const LinuxTelemetryDrawer: React.FC<LinuxTelemetryDrawerProps> = ({
                     >
                       FUTURE (PQC)
                     </button>
+                  </div>
+                </div>
+
+                {/* 12. systemd-resolved Split-DNS & mDNS Resolver */}
+                <div
+                  data-testid="fedora-resolved-dns-card"
+                  className="p-3 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">B12. Split-DNS Resolver</span>
+                    <span className="text-[10px] text-cyan-600 dark:text-cyan-400">
+                      {fedoraResolvedDns?.offlineAssetPinning ? 'Air-gapped' : 'Online'}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Stub:{' '}
+                    <span className="font-mono">
+                      {fedoraResolvedDns?.stubListenerAddress || '127.0.0.53'}:{fedoraResolvedDns?.stubListenerPort || 53}
+                    </span>{' '}
+                    · DNSSEC: <span className="font-mono">{fedoraResolvedDns?.dnssecMode || 'allow-downgrade'}</span>
+                  </div>
+                  <div className="text-[10px] text-slate-500 tabular-nums">
+                    Hit rate: {fedoraResolvedDns?.cacheHitRatePercent ?? 0}% ({fedoraResolvedDns?.cacheHits ?? 0}/
+                    {(fedoraResolvedDns?.cacheHits ?? 0) + (fedoraResolvedDns?.cacheMisses ?? 0)}) · Latency:{' '}
+                    {fedoraResolvedDns?.lookupLatencyUs ?? 0}µs
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Upstreams: <span className="font-mono">{(fedoraResolvedDns?.upstreamServers || []).join(', ') || '—'}</span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Search: <span className="font-mono">{(fedoraResolvedDns?.searchDomains || []).join(', ') || '—'}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
+                    <button
+                      type="button"
+                      disabled={fedoraActionLoading === 'resolved-dns-flush'}
+                      onClick={async () => {
+                        setFedoraActionLoading('resolved-dns-flush');
+                        try {
+                          const res = await fetch('/api/fedora/resolved-dns', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ flushCache: true }),
+                          });
+                          if (res.ok) {
+                            onNotify?.('Flushed systemd-resolved DNS cache');
+                            await loadFedoraSubsystems();
+                          }
+                        } finally {
+                          setFedoraActionLoading(null);
+                        }
+                      }}
+                      className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-white text-[9px] rounded"
+                    >
+                      {fedoraActionLoading === 'resolved-dns-flush' ? 'Flushing...' : 'Flush DNS Cache'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={fedoraActionLoading === 'resolved-dns-pin'}
+                      onClick={async () => {
+                        setFedoraActionLoading('resolved-dns-pin');
+                        try {
+                          const res = await fetch('/api/fedora/resolved-dns', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              offlineAssetPinning: !fedoraResolvedDns?.offlineAssetPinning,
+                            }),
+                          });
+                          if (res.ok) {
+                            const d = await res.json();
+                            setFedoraResolvedDns(d);
+                            onNotify?.(
+                              `Offline asset pinning ${d.offlineAssetPinning ? 'enabled' : 'disabled'}`,
+                            );
+                            await loadFedoraSubsystems();
+                          }
+                        } finally {
+                          setFedoraActionLoading(null);
+                        }
+                      }}
+                      className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-white text-[9px] rounded"
+                    >
+                      {fedoraResolvedDns?.offlineAssetPinning ? 'Disable Pinning' : 'Offline Pinning'}
+                    </button>
+                  </div>
+                </div>
+                {/* 13. Podman Rootless Container & Quadlet Generator */}
+                <div
+                  data-testid="fedora-podman-quadlet-card"
+                  className="p-3 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">B2. Podman Quadlet</span>
+                    <span className="text-[10px] text-cyan-600 dark:text-cyan-400">
+                      {podmanQuadlet?.rootlessActive ? 'Rootless' : 'No userns'}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Namespace:{' '}
+                    <span className="font-mono">userns=keep-id</span> · Mapping:{' '}
+                    <span className="font-mono">{podmanQuadlet?.subuidMapping || '—'}</span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Network: <span className="font-mono">{podmanQuadlet?.networkMode || 'pasta'}</span>
+                  </div>
+                  <div className="text-[10px] text-slate-500 tabular-nums">
+                    Memory: {podmanQuadlet?.memoryMaxMb ?? 0} MB · CPU: {podmanQuadlet?.cpuQuotaPercent ?? 0}% ·
+                    Replicas: {podmanQuadlet?.replicas ?? 0}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <label className="text-[10px] text-slate-500" htmlFor="podman-network-mode">
+                      Network
+                    </label>
+                    <select
+                      id="podman-network-mode"
+                      value={podmanQuadlet?.networkMode || 'pasta'}
+                      onChange={async (e) => {
+                        const networkMode = e.target.value;
+                        setFedoraActionLoading('podman-quadlet-network');
+                        try {
+                          const res = await fetch('/api/fedora/podman-quadlet', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ networkMode }),
+                          });
+                          if (res.ok) {
+                            setPodmanQuadlet(await res.json());
+                            onNotify?.(`Podman network mode → ${networkMode}`);
+                          }
+                        } finally {
+                          setFedoraActionLoading(null);
+                        }
+                      }}
+                      className="text-[10px] px-1 py-0.5 border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300"
+                    >
+                      <option value="pasta">pasta</option>
+                      <option value="slirp4netns">slirp4netns</option>
+                      <option value="none">none (air-gapped)</option>
+                    </select>
+                    <label className="text-[10px] text-slate-500 flex items-center gap-1 ml-1">
+                      <input
+                        type="checkbox"
+                        checked={podmanQuadlet?.readOnlyRootfs ?? true}
+                        onChange={async (e) => {
+                          const readOnlyRootfs = e.target.checked;
+                          setFedoraActionLoading('podman-quadlet-readonly');
+                          try {
+                            const res = await fetch('/api/fedora/podman-quadlet', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ readOnlyRootfs }),
+                            });
+                            if (res.ok) {
+                              setPodmanQuadlet(await res.json());
+                              onNotify?.(`Read-only rootfs ${readOnlyRootfs ? 'enabled' : 'disabled'}`);
+                            }
+                          } finally {
+                            setFedoraActionLoading(null);
+                          }
+                        }}
+                      />
+                      Read-only rootfs
+                    </label>
+                  </div>
+                  <pre className="text-[9px] font-mono text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 p-1.5 max-h-32 overflow-auto whitespace-pre-wrap">
+                    {podmanQuadlet?.quadletUnitText || 'Loading html2pdf-worker.container…'}
+                  </pre>
+                  <div className="text-[9px] text-slate-500">
+                    Activate:{' '}
+                    <span className="font-mono">
+                      systemctl --user daemon-reload &amp;&amp; systemctl --user start html2pdf-worker
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
+                    <button
+                      type="button"
+                      disabled={fedoraActionLoading === 'podman-quadlet-regen'}
+                      onClick={async () => {
+                        setFedoraActionLoading('podman-quadlet-regen');
+                        try {
+                          const res = await fetch('/api/fedora/podman-quadlet', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              memoryMaxMb: podmanQuadlet?.memoryMaxMb ?? 2048,
+                              cpuQuotaPercent: podmanQuadlet?.cpuQuotaPercent ?? 200,
+                              networkMode: podmanQuadlet?.networkMode ?? 'pasta',
+                            }),
+                          });
+                          if (res.ok) {
+                            setPodmanQuadlet(await res.json());
+                            onNotify?.('Regenerated Podman Quadlet unit');
+                            await loadFedoraSubsystems();
+                          }
+                        } finally {
+                          setFedoraActionLoading(null);
+                        }
+                      }}
+                      className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-white text-[9px] rounded"
+                    >
+                      {fedoraActionLoading === 'podman-quadlet-regen' ? 'Regenerating...' : 'Regenerate Quadlet Unit'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(podmanQuadlet?.quadletUnitText || '');
+                          onNotify?.('Copied Quadlet unit to clipboard');
+                        } catch {
+                          onNotify?.('Copy failed: clipboard unavailable');
+                        }
+                      }}
+                      className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-white text-[9px] rounded"
+                    >
+                      Copy Quadlet
+                    </button>
+                  </div>
+                </div>
+                {/* 14. TPM2 & fwupd Hardware Attestation */}
+                <div
+                  data-testid="fedora-tpm2-attestation-card"
+                  className="p-3 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">B3. TPM2 Attestation</span>
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                      {tpm2Attestation?.attestationVerified ? 'Quoted' : 'TPM 2.0'}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Resource manager: <span className="font-mono">{tpm2Attestation?.devicePath || '/dev/tpmrm0'}</span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Secure Boot:{' '}
+                    <span className="font-mono">
+                      {tpm2Attestation?.secureBootEnabled ? 'ENFORCED' : 'Disabled'}
+                    </span>{' '}
+                    · fwupd:{' '}
+                    <span className="font-mono">{tpm2Attestation?.fwupdDaemonStatus || '—'}</span>
+                  </div>
+                  <table className="w-full text-[9px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                    <tbody>
+                      {(tpm2Attestation?.pcrBanks || []).map((bank: any) => (
+                        <tr key={bank.pcrIndex} className="border-t border-slate-200 dark:border-slate-800">
+                          <td className="py-0.5 pr-2 whitespace-nowrap">PCR {bank.pcrIndex}</td>
+                          <td className="py-0.5 pr-2 text-slate-500">{bank.label}</td>
+                          <td className="py-0.5 break-all">{String(bank.sha256Hex || '').slice(0, 32)}…</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="text-[9px] text-slate-500">
+                    Quote:{' '}
+                    <span className="font-mono break-all">
+                      {tpm2Attestation?.lastQuoteSignatureHex
+                        ? `${String(tpm2Attestation.lastQuoteSignatureHex).slice(0, 48)}…`
+                        : 'No quote yet'}
+                    </span>
+                  </div>
+                  {tpm2Attestation?.lastQuoteTimestamp && (
+                    <div className="text-[9px] text-slate-500 tabular-nums">
+                      Quoted at: <span className="font-mono">{tpm2Attestation.lastQuoteTimestamp}</span>
+                    </div>
+                  )}
+                  <div className="text-[9px] text-slate-500">
+                    CLI:{' '}
+                    <span className="font-mono break-all">
+                      {tpm2Attestation?.quoteCommand || 'tpm2_pcrread sha256:0,2,4,7,10 && tpm2_quote'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={fedoraActionLoading === 'tpm2-quote'}
+                    onClick={async () => {
+                      setFedoraActionLoading('tpm2-quote');
+                      try {
+                        const res = await fetch('/api/fedora/tpm2-attestation/quote', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ nonce: `tpm2-${Date.now().toString(36)}` }),
+                        });
+                        if (res.ok) {
+                          setTpm2Attestation(await res.json());
+                          onNotify?.('Generated TPM2 PCR quote');
+                        }
+                      } finally {
+                        setFedoraActionLoading(null);
+                      }
+                    }}
+                    className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-white text-[9px] rounded w-full"
+                  >
+                    {fedoraActionLoading === 'tpm2-quote' ? 'Quoting...' : 'Generate TPM2 PCR Quote'}
+                  </button>
+                </div>
+                {/* 15. Chrony NTS Stratum Monitor */}
+                <div
+                  data-testid="fedora-chrony-nts-card"
+                  className="p-3 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">B4. Chrony NTS Stratum</span>
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                      {chronyNts?.ntsAuthenticated ? 'NTS-KE TLS 1.3 Verified' : 'NTS Unverified'}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Daemon: <span className="font-mono">{chronyNts?.daemonStatus || 'chronyd'}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-[10px] text-slate-500">
+                    <span>
+                      Stratum:{' '}
+                      <span className="font-mono tabular-nums">
+                        {chronyNts?.stratum != null ? `Stratum ${chronyNts.stratum}` : '—'}
+                      </span>
+                    </span>
+                    <span>
+                      Leap: <span className="font-mono">{chronyNts?.leapStatus || 'Normal'}</span>
+                    </span>
+                    <span>
+                      NTS Cookies:{' '}
+                      <span className="font-mono tabular-nums">{chronyNts?.ntsCookiesRemaining ?? 8}</span>
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Reference:{' '}
+                    <span className="font-mono break-all">
+                      {chronyNts?.referenceId || '162.159.200.1 (time.cloudflare.com / fedora.pool.ntp.org)'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-500">
+                    <div>
+                      Clock Offset
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                        {chronyNts?.systemTimeOffsetUs != null
+                          ? `${Number(chronyNts.systemTimeOffsetUs) >= 0 ? '+' : ''}${Number(chronyNts.systemTimeOffsetUs).toFixed(1)} µs`
+                          : '—'}
+                      </div>
+                    </div>
+                    <div>
+                      Root Delay
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                        {chronyNts?.rootDelayMs != null ? `${Number(chronyNts.rootDelayMs).toFixed(3)} ms` : '—'}
+                      </div>
+                    </div>
+                    <div>
+                      Root Dispersion
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                        {chronyNts?.rootDispersionMs != null
+                          ? `${Number(chronyNts.rootDispersionMs).toFixed(3)} ms`
+                          : '—'}
+                      </div>
+                    </div>
+                  </div>
+                  {chronyNts?.lastSyncIso && (
+                    <div className="text-[9px] text-slate-500 tabular-nums">
+                      Last sync: <span className="font-mono">{chronyNts.lastSyncIso}</span>
+                    </div>
+                  )}
+                  <div className="text-[9px] text-slate-500">
+                    CLI: <span className="font-mono break-all">{chronyNts?.chronycCommand || 'chronyc -N authdata && chronyc tracking'}</span>
+                  </div>
+                  <label className="block text-[10px] text-slate-500">
+                    Upstream NTP pool
+                    <select
+                      value={chronyNts?.upstreamPool || 'fedora.pool.ntp.org'}
+                      onChange={async (e) => {
+                        const upstreamPool = e.target.value;
+                        setFedoraActionLoading('chrony-pool');
+                        try {
+                          const res = await fetch('/api/fedora/chrony-nts/sync', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ upstreamPool }),
+                          });
+                          if (res.ok) {
+                            setChronyNts(await res.json());
+                            onNotify?.(`Chrony upstream pool switched to ${upstreamPool}`);
+                          }
+                        } finally {
+                          setFedoraActionLoading(null);
+                        }
+                      }}
+                      className="mt-1 w-full px-1.5 py-1 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-[10px] font-mono rounded"
+                    >
+                      <option value="fedora.pool.ntp.org">fedora.pool.ntp.org</option>
+                      <option value="time.cloudflare.com">time.cloudflare.com</option>
+                      <option value="ptbtime1.ptb.de">ptbtime1.ptb.de</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    disabled={fedoraActionLoading === 'chrony-sync'}
+                    onClick={async () => {
+                      setFedoraActionLoading('chrony-sync');
+                      try {
+                        const res = await fetch('/api/fedora/chrony-nts/sync', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            action: 'makestep',
+                            upstreamPool: chronyNts?.upstreamPool || 'fedora.pool.ntp.org',
+                          }),
+                        });
+                        if (res.ok) {
+                          setChronyNts(await res.json());
+                          onNotify?.('Chrony NTS burst sync complete');
+                        }
+                      } finally {
+                        setFedoraActionLoading(null);
+                      }
+                    }}
+                    className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-white text-[9px] rounded w-full"
+                  >
+                    {fedoraActionLoading === 'chrony-sync' ? 'Syncing...' : 'Force NTS Burst Sync'}
+                  </button>
+                </div>
+
+                {/* B5. nftables Zero-Trust Loopback Egress Firewall */}
+                <div
+                  data-testid="fedora-nftables-card"
+                  className="p-3 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">B5. nftables Egress Sandbox</span>
+                    <span className="text-[10px] text-rose-600 dark:text-rose-400 font-mono">
+                      {nftablesSandbox?.activeProfile || 'strict-loopback-only'}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Table:{' '}
+                    <span className="font-mono">{nftablesSandbox?.tableFamily || 'inet html2pdf_sandbox'}</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-500">
+                    <div>
+                      Metadata Drops
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                        {nftablesSandbox?.blockedMetadataAttempts ?? 0}
+                      </div>
+                    </div>
+                    <div>
+                      Private Drops
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                        {nftablesSandbox?.blockedPrivateSubnetAttempts ?? 0}
+                      </div>
+                    </div>
+                    <div>
+                      Loopback Allowed
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                        {nftablesSandbox?.allowedLoopbackPackets ?? 0}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1">
+                    {[
+                      { id: 'strict-loopback-only', label: 'Strict Loopback' },
+                      { id: 'allowlist-cdn-fonts', label: 'Allowlist Fonts' },
+                      { id: 'standard-egress-filter', label: 'Standard Filter' },
+                    ].map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        disabled={fedoraActionLoading === `nftables-${p.id}`}
+                        onClick={async () => {
+                          setFedoraActionLoading(`nftables-${p.id}`);
+                          try {
+                            const res = await fetch('/api/fedora/nftables-sandbox', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ profile: p.id }),
+                            });
+                            if (res.ok) {
+                              setNftablesSandbox(await res.json());
+                              onNotify?.(`nftables sandbox profile: ${p.id}`);
+                            }
+                          } finally {
+                            setFedoraActionLoading(null);
+                          }
+                        }}
+                        className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-white text-[9px] rounded"
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={fedoraActionLoading === 'nftables-test'}
+                    onClick={async () => {
+                      setFedoraActionLoading('nftables-test');
+                      try {
+                        const res = await fetch('/api/fedora/nftables-sandbox', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ testUrl: 'http://169.254.169.254/latest/meta-data/' }),
+                        });
+                        if (res.ok) {
+                          const data = await res.json();
+                          setNftablesSandbox(data);
+                          onNotify?.(
+                            `SSRF probe ${data.testVerdict || 'DROPPED_SSRF'}: 169.254.169.254 blocked (${data.testReason || 'cloud-metadata-blocked'})`,
+                          );
+                        }
+                      } finally {
+                        setFedoraActionLoading(null);
+                      }
+                    }}
+                    className="px-1.5 py-1 bg-rose-800 hover:bg-rose-700 text-white text-[9px] rounded w-full"
+                  >
+                    {fedoraActionLoading === 'nftables-test'
+                      ? 'Probing...'
+                      : 'Test SSRF Metadata Block (169.254.169.254)'}
+                  </button>
+                  {nftablesSandbox?.lastEvaluatedUrl && (
+                    <div className="text-[9px] text-slate-500 tabular-nums">
+                      Last probe:{' '}
+                      <span className="font-mono break-all">{nftablesSandbox.lastEvaluatedUrl}</span> →{' '}
+                      <span className="font-mono">{nftablesSandbox.lastVerdict || '—'}</span>
+                    </div>
+                  )}
+                  <div className="text-[9px] text-slate-500">
+                    CLI: <span className="font-mono break-all">{nftablesSandbox?.applyCommand || 'sudo nft -f /etc/nftables/html2pdf-sandbox.nft'}</span>
+                  </div>
+                  <pre className="max-h-32 overflow-auto text-[9px] font-mono text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-900 p-1.5 rounded whitespace-pre-wrap break-all">
+                    {nftablesSandbox?.nftRulesetText || 'table inet html2pdf_sandbox { }'}
+                  </pre>
+                </div>
+
+                {/* B6. eBPF Render Flamegraph Profiler */}
+                <div
+                  data-testid="fedora-ebpf-profiler-card"
+                  className="p-3 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">B6. eBPF Render Profiler</span>
+                    <span className="text-[10px] text-amber-600 dark:text-amber-400 font-mono">
+                      {ebpfProfile?.hottestSymbol || 'blink::LayoutView::Layout'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-500">
+                    <div>
+                      Total Render Time
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                        {ebpfProfile?.totalDurationMs ?? '—'} ms
+                      </div>
+                    </div>
+                    <div>
+                      Sampling Rate
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                        {ebpfProfile?.samplingFrequencyHz ?? 999} Hz
+                      </div>
+                    </div>
+                    <div>
+                      Hottest Symbol
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100 break-all">
+                        {ebpfProfile?.hottestSymbol || '—'}
+                      </div>
+                    </div>
+                  </div>
+                  {ebpfProfile?.flamegraphSvg ? (
+                    <div
+                      className="w-full overflow-hidden rounded"
+                      dangerouslySetInnerHTML={{ __html: ebpfProfile.flamegraphSvg }}
+                    />
+                  ) : (
+                    <div className="text-[10px] text-slate-500">No trace captured yet.</div>
+                  )}
+                  <div className="grid grid-cols-3 gap-1">
+                    {[
+                      { id: 'light', label: 'Light' },
+                      { id: 'standard', label: 'Standard' },
+                      { id: 'heavy-tables', label: 'Heavy Tables' },
+                    ].map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        disabled={fedoraActionLoading === `ebpf-${c.id}`}
+                        onClick={async () => {
+                          setFedoraActionLoading(`ebpf-${c.id}`);
+                          try {
+                            const res = await fetch('/api/fedora/ebpf-profiler/run', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ sampleComplexity: c.id }),
+                            });
+                            if (res.ok) {
+                              const data = await res.json();
+                              setEbpfProfile(data);
+                              onNotify?.(
+                                `eBPF trace captured (${c.id}): hottest ${data.hottestSymbol || '—'} in ${data.totalDurationMs ?? '—'} ms`,
+                              );
+                            }
+                          } finally {
+                            setFedoraActionLoading(null);
+                          }
+                        }}
+                        className="px-1.5 py-1 bg-slate-800 hover:bg-slate-700 text-white text-[9px] rounded"
+                      >
+                        {c.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={fedoraActionLoading === 'ebpf-capture'}
+                    onClick={async () => {
+                      setFedoraActionLoading('ebpf-capture');
+                      try {
+                        const res = await fetch('/api/fedora/ebpf-profiler/run', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            sampleComplexity: ebpfProfile?.sampleComplexity || 'standard',
+                          }),
+                        });
+                        if (res.ok) {
+                          const data = await res.json();
+                          setEbpfProfile(data);
+                          onNotify?.(
+                            `eBPF trace captured: hottest ${data.hottestSymbol || '—'} in ${data.totalDurationMs ?? '—'} ms`,
+                          );
+                        }
+                      } finally {
+                        setFedoraActionLoading(null);
+                      }
+                    }}
+                    className="px-1.5 py-1 bg-amber-700 hover:bg-amber-600 text-white text-[9px] rounded w-full"
+                  >
+                    {fedoraActionLoading === 'ebpf-capture' ? 'Capturing...' : 'Capture eBPF Render Trace'}
+                  </button>
+                  {(ebpfProfile?.spans || []).slice(0, 4).map((span: any) => (
+                    <div
+                      key={span.stageId}
+                      className="flex items-center justify-between text-[10px] text-slate-500 tabular-nums"
+                    >
+                      <span className="font-mono truncate">{span.symbolName}</span>
+                      <span className="font-mono ml-2 shrink-0">
+                        {span.durationMs} ms · {span.cpuPercent}%
+                      </span>
+                    </div>
+                  ))}
+                  {ebpfProfile?.tuningRecommendation && (
+                    <div className="text-[9px] text-slate-500">
+                      Tip: <span className="text-slate-700 dark:text-slate-300">{ebpfProfile.tuningRecommendation}</span>
+                    </div>
+                  )}
+                  <div className="text-[9px] text-slate-500">
+                    CLI:{' '}
+                    <span className="font-mono break-all">
+                      {ebpfProfile?.perfCommand || 'perf record -F 999 -g --pid $(pgrep chromium) && perf script'}
+                    </span>
+                  </div>
+                </div>
+                <div
+                  data-testid="fedora-journald-card"
+                  className="p-3 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                      B7. journalctl &amp; logrotate Audit
+                    </span>
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
+                      {journaldAudit?.compressAlgo || 'zstd'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-500">
+                    <div>
+                      Active Compression
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                        {journaldAudit?.compressAlgo || 'zstd'}
+                      </div>
+                    </div>
+                    <div>
+                      Rotated Archives
+                      <div className="font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                        {journaldAudit?.archiveCount ?? 0}
+                      </div>
+                    </div>
+                    <div>
+                      Priority Filter
+                      <select
+                        value={journaldPriority}
+                        onChange={(e) => setJournaldPriority(e.target.value)}
+                        className="mt-0.5 w-full px-1 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-[10px] font-mono"
+                      >
+                        <option value="all">All (Info+)</option>
+                        <option value="warnings">Warnings+</option>
+                        <option value="errors">Errors Only</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="max-h-40 overflow-y-auto space-y-1 font-mono tabular-nums text-[10px]">
+                    {(() => {
+                      const minPriority =
+                        journaldPriority === 'errors' ? 3 : journaldPriority === 'warnings' ? 4 : 6;
+                      const visible = (journaldAudit?.entries || []).filter(
+                        (entry: any) => (entry.priority ?? 6) <= minPriority,
+                      );
+                      if (visible.length === 0) {
+                        return <div className="text-slate-500">No journal entries yet.</div>;
+                      }
+                      return visible.map((entry: any) => (
+                        <div key={entry.cursor} className="text-slate-600 dark:text-slate-400">
+                          <div className="flex items-start gap-2">
+                            <span className="shrink-0 text-amber-600 dark:text-amber-400">
+                              P{entry.priority}
+                            </span>
+                            <span className="shrink-0 text-slate-800 dark:text-slate-200">
+                              {entry.studioUnit}
+                            </span>
+                            <span className="break-all">{entry.message}</span>
+                          </div>
+                          <div className="text-[9px] text-slate-400 dark:text-slate-500">
+                            {entry.isoTimestamp} · pid {entry.pid} · {entry.cursor}
+                          </div>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={fedoraActionLoading === 'journald-rotate'}
+                    onClick={async () => {
+                      setFedoraActionLoading('journald-rotate');
+                      try {
+                        const res = await fetch('/api/fedora/journald-audit', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ action: 'rotate_now' }),
+                        });
+                        if (res.ok) {
+                          const data = await res.json();
+                          setJournaldAudit(data);
+                          onNotify?.(
+                            `journald rotated with zstd: ${data.archiveCount ?? 0} archives, ${data.totalBytesLogged ?? 0} bytes`,
+                          );
+                        }
+                      } finally {
+                        setFedoraActionLoading(null);
+                      }
+                    }}
+                    className="px-1.5 py-1 bg-emerald-700 hover:bg-emerald-600 text-white text-[9px] rounded w-full"
+                  >
+                    {fedoraActionLoading === 'journald-rotate' ? 'Rotating...' : 'Trigger logrotate (zstd)'}
+                  </button>
+                  <div className="text-[9px] text-slate-500">
+                    CLI:{' '}
+                    <span className="font-mono break-all">
+                      {journaldAudit?.journalctlCommand || 'journalctl -u html2pdf-studio -o json-pretty -n 50'}
+                    </span>
                   </div>
                 </div>
               </div>

@@ -5,13 +5,14 @@
 
 import path from 'node:path';
 import fs from 'node:fs/promises';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import crypto from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import type { Request, Response, NextFunction } from 'express';
 import { PDFDocument } from 'pdf-lib';
 import { extractText } from 'unpdf';
 import { resolveDataDirs } from './linux.ts';
+import { TOOL_SPEC_OVERRIDES } from './agent-specs.ts';
 
 const { outputDir: OUTPUT_DIR } = resolveDataDirs();
 const STUDIO_DATA_DIR = path.join(path.dirname(OUTPUT_DIR), '.studio-data');
@@ -1147,7 +1148,12 @@ export function inferRequiredScopeForRoute(routePath: string): AgentScope {
     p.includes('agent-traces') ||
     p.includes('agent-circuit-breaker') ||
     p.includes('agent-stream-pdf-ndjson') ||
-    p.includes('agent-leaderboard')
+    p.includes('agent-leaderboard') ||
+    p.includes('agent-vision') ||
+    p.includes('vision-critique') ||
+    p.includes('agent-grammar') ||
+    p.includes('agent-style-memory') ||
+    p.includes('agent-sse-progress')
   ) {
     return 'inspect';
   }
@@ -1156,6 +1162,9 @@ export function inferRequiredScopeForRoute(routePath: string): AgentScope {
 
 export function inferRequiredScopeForMcpTool(toolName: string): AgentScope {
   const t = toolName.toLowerCase();
+  if (t === 'enforce_agent_json_grammar' || t === 'critique_pdf_page_layout_vision' || t === 'manage_agent_style_memory' || t === 'subscribe_agent_sse_progress') {
+    return 'inspect';
+  }
   if (
     t.includes('encrypt') ||
     t.includes('unlock') ||
@@ -2454,6 +2463,602 @@ export async function runAgentToolDryRunSandbox(req: AgentDryRunRequest): Promis
   };
 }
 
+// --- C1b. Agent JSON-Schema Strict Output Grammar Enforcer ---
+export interface AgentGrammarEnforceRequest {
+  rawInput: string | Record<string, any> | any[];
+  targetToolName?: string;
+  customSchema?: { properties?: Record<string, any>; required?: string[] } | Record<string, any>;
+  fillDefaults?: boolean;
+}
+
+export interface AgentGrammarEnforceResult {
+  valid: boolean;
+  repairedJson: Record<string, any> | any[];
+  repairsApplied: string[];
+  missingFieldsFilled: string[];
+  typeCoercionsCount: number;
+  targetToolName: string | null;
+  schemaHash: string;
+}
+
+function stripGrammarFencesAndProse(input: string, repairs: string[]): string {
+  let text = input.trim();
+  const fenced = text.match(/```(?:json|JSON)?\s*([\s\S]*?)```/);
+  if (fenced) {
+    text = (fenced[1] || '').trim();
+    repairs.push('Stripped surrounding Markdown code fence (```json ... ```).');
+  } else {
+    const before = text;
+    text = text.replace(/^```(?:json|JSON)?\s*/, '').replace(/\s*```\s*$/, '');
+    if (text !== before) repairs.push('Stripped stray Markdown fence markers.');
+  }
+  const firstBrace = text.indexOf('{');
+  const firstBracket = text.indexOf('[');
+  const start = firstBrace === -1 ? firstBracket : firstBracket === -1 ? firstBrace : Math.min(firstBrace, firstBracket);
+  const end = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'));
+  if (start > 0) {
+    text = text.slice(start);
+    repairs.push('Trimmed leading conversational prose before JSON payload.');
+  }
+  if (end !== -1 && end < text.length - 1) {
+    text = text.slice(0, end + 1);
+    repairs.push('Trimmed trailing conversational prose after JSON payload.');
+  }
+  return text.trim();
+}
+
+function convertSingleQuotedSpans(text: string, repairs: string[]): string {
+  let out = '';
+  let converted = 0;
+  let i = 0;
+  let inDouble = false;
+  const isOpenPreceder = (c: string | undefined): boolean =>
+    c === undefined || c === '{' || c === '[' || c === ':' || c === ',' || c === ' ' || c === '\t' || c === '\r' || c === '\n';
+  const isCloseFollower = (c: string | undefined): boolean =>
+    c === undefined || c === '}' || c === ']' || c === ':' || c === ',' || c === ' ' || c === '\t' || c === '\r' || c === '\n';
+  while (i < text.length) {
+    const ch = text[i];
+    if (inDouble) {
+      out += ch;
+      if (ch === '\\' && i + 1 < text.length) {
+        out += text[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inDouble = false;
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      inDouble = true;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === "'" && isOpenPreceder(out[out.length - 1])) {
+      let j = i + 1;
+      let closed = -1;
+      while (j < text.length) {
+        if (text[j] === '\\') {
+          j += 2;
+          continue;
+        }
+        if (text[j] === "'") {
+          closed = j;
+          break;
+        }
+        j++;
+      }
+      if (closed !== -1 && isCloseFollower(text[closed + 1])) {
+        const inner = text.slice(i + 1, closed);
+        const escaped = inner
+          .replace(/\\/g, '\\\\')
+          .replace(/"/g, '\\"')
+          .replace(/\r/g, '\\r')
+          .replace(/\n/g, '\\n')
+          .replace(/\t/g, '\\t');
+        out += `"${escaped}"`;
+        converted++;
+        i = closed + 1;
+        continue;
+      }
+    }
+    out += ch;
+    i++;
+  }
+  if (converted > 0) repairs.push(`Converted ${converted} single-quoted key/string span(s) to double-quoted JSON strings.`);
+  return out;
+}
+
+function repairStructuralText(text: string, repairs: string[]): string {
+  let out = '';
+  let unquotedKeys = 0;
+  let trailingCommas = 0;
+  let i = 0;
+  let inString = false;
+  const stack: string[] = [];
+  const isKeyContext = (): boolean => {
+    let k = out.length - 1;
+    while (k >= 0 && (out[k] === ' ' || out[k] === '\t' || out[k] === '\r' || out[k] === '\n')) k--;
+    const prev = out[k];
+    return prev === '{' || prev === ',';
+  };
+  while (i < text.length) {
+    const ch = text[i];
+    if (inString) {
+      out += ch;
+      if (ch === '\\' && i + 1 < text.length) {
+        out += text[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inString = false;
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '{' || ch === '[') {
+      stack.push(ch);
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '}' || ch === ']') {
+      if (stack.length > 0) stack.pop();
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === ',') {
+      let j = i + 1;
+      while (j < text.length && (text[j] === ' ' || text[j] === '\t' || text[j] === '\r' || text[j] === '\n')) j++;
+      if (text[j] === '}' || text[j] === ']') {
+        trailingCommas++;
+        i++;
+        continue;
+      }
+      out += ch;
+      i++;
+      continue;
+    }
+    if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch === '_' || ch === '$') {
+      if (isKeyContext()) {
+        let j = i + 1;
+        while (j < text.length && /[A-Za-z0-9_$\-]/.test(text[j])) j++;
+        let k = j;
+        while (k < text.length && (text[k] === ' ' || text[k] === '\t' || text[k] === '\r' || text[k] === '\n')) k++;
+        if (text[k] === ':') {
+          out += `"${text.slice(i, j)}"`;
+          unquotedKeys++;
+          i = j;
+          continue;
+        }
+      }
+      out += ch;
+      i++;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  if (unquotedKeys > 0) repairs.push(`Quoted ${unquotedKeys} unquoted object key(s).`);
+  if (trailingCommas > 0) repairs.push(`Removed ${trailingCommas} trailing comma(s) before '}' or ']'.`);
+  if (stack.length > 0) {
+    const closers = stack
+      .reverse()
+      .map((opener) => (opener === '{' ? '}' : ']'))
+      .join('');
+    out += closers;
+    repairs.push(`Balanced ${stack.length} unclosed trailing bracket(s) ("${closers}").`);
+  }
+  return out;
+}
+
+function coerceValueToSchemaType(value: any, prop: any): { coerced: any; changed: boolean } {
+  const target = prop?.type;
+  if (value === null || value === undefined) return { coerced: value, changed: false };
+  if (target === 'integer' && typeof value === 'string') {
+    const trimmed = value.trim();
+    if (/^-?\d+$/.test(trimmed)) return { coerced: parseInt(trimmed, 10), changed: true };
+    const num = Number(trimmed);
+    if (trimmed !== '' && Number.isFinite(num)) return { coerced: Math.trunc(num), changed: true };
+  }
+  if (target === 'number' && typeof value === 'string') {
+    const num = Number(value.trim());
+    if (value.trim() !== '' && Number.isFinite(num)) return { coerced: num, changed: true };
+  }
+  if (target === 'boolean' && typeof value === 'string') {
+    const lowered = value.trim().toLowerCase();
+    if (lowered === 'true') return { coerced: true, changed: true };
+    if (lowered === 'false') return { coerced: false, changed: true };
+  }
+  if (target === 'array') {
+    if (typeof value === 'string') {
+      const parts = value
+        .split(',')
+        .map((p) => p.trim())
+        .filter((p) => p.length > 0);
+      const itemType = prop?.items?.type;
+      const items = parts.map((p) => {
+        if (itemType === 'integer' && /^-?\d+$/.test(p)) return parseInt(p, 10);
+        if (itemType === 'number' && p !== '' && Number.isFinite(Number(p))) return Number(p);
+        if (itemType === 'boolean' && (p.toLowerCase() === 'true' || p.toLowerCase() === 'false')) return p.toLowerCase() === 'true';
+        return p;
+      });
+      return { coerced: items, changed: true };
+    }
+    if (Array.isArray(value) && prop?.items?.type) {
+      let itemChanged = false;
+      const items = value.map((entry) => {
+        const next = coerceValueToSchemaType(entry, prop.items);
+        if (next.changed) itemChanged = true;
+        return next.coerced;
+      });
+      return { coerced: items, changed: itemChanged };
+    }
+  }
+  return { coerced: value, changed: false };
+}
+
+function fallbackForSchemaType(prop: any): any {
+  const target = prop?.type;
+  if (target === 'integer' || target === 'number') return 0;
+  if (target === 'boolean') return false;
+  if (target === 'array') return [];
+  if (target === 'object') return {};
+  return '';
+}
+
+export async function enforceAgentJsonGrammar(req: AgentGrammarEnforceRequest): Promise<AgentGrammarEnforceResult> {
+  const startMs = Date.now();
+  const repairsApplied: string[] = [];
+  const missingFieldsFilled: string[] = [];
+  let typeCoercionsCount = 0;
+  const targetToolName = (req.targetToolName || '').trim() || null;
+
+  let schemaProps: Record<string, any> = {};
+  let schemaRequired: string[] = [];
+  let schemaSource = 'none';
+  const custom = req.customSchema as any;
+  if (custom && typeof custom === 'object' && custom.properties && typeof custom.properties === 'object') {
+    schemaProps = custom.properties;
+    if (Array.isArray(custom.required)) schemaRequired = custom.required;
+    schemaSource = 'customSchema';
+  } else if (targetToolName) {
+    const params = (TOOL_SPEC_OVERRIDES as Record<string, any>)[targetToolName]?.parameters;
+    if (params && typeof params === 'object') {
+      if (params.properties && typeof params.properties === 'object') schemaProps = params.properties;
+      if (Array.isArray(params.required)) schemaRequired = params.required;
+      schemaSource = `tool:${targetToolName}`;
+    }
+  }
+  const schemaHash =
+    schemaSource === 'none'
+      ? 'none'
+      : crypto.createHash('sha256').update(JSON.stringify({ properties: schemaProps, required: schemaRequired })).digest('hex').slice(0, 16);
+  if (schemaSource !== 'none') {
+    repairsApplied.push(`Resolved JSON Schema from ${schemaSource} (${Object.keys(schemaProps).length} propertie(s), ${schemaRequired.length} required).`);
+  } else if (targetToolName) {
+    repairsApplied.push(`No schema override found for tool "${targetToolName}"; enforced JSON syntax only.`);
+  }
+
+  let parsed: any;
+  if (req.rawInput !== null && typeof req.rawInput === 'object') {
+    parsed = Array.isArray(req.rawInput) ? [...req.rawInput] : { ...(req.rawInput as Record<string, any>) };
+    repairsApplied.push('Input was already a JSON value; skipped text-level repairs.');
+  } else {
+    const text = stripGrammarFencesAndProse(String(req.rawInput ?? ''), repairsApplied);
+    if (!text) {
+      await recordAgentToolMetric('enforce_agent_json_grammar', Date.now() - startMs, false).catch(() => {});
+      return { valid: false, repairedJson: {}, repairsApplied, missingFieldsFilled, typeCoercionsCount, targetToolName, schemaHash };
+    }
+    const normalized = repairStructuralText(convertSingleQuotedSpans(text, repairsApplied), repairsApplied);
+    try {
+      parsed = JSON.parse(normalized);
+      repairsApplied.push('Parsed repaired payload with JSON.parse.');
+    } catch (err: any) {
+      repairsApplied.push(`JSON.parse failed after repairs: ${err?.message || 'invalid JSON'}.`);
+      await recordAgentToolMetric('enforce_agent_json_grammar', Date.now() - startMs, false).catch(() => {});
+      return { valid: false, repairedJson: {}, repairsApplied, missingFieldsFilled, typeCoercionsCount, targetToolName, schemaHash };
+    }
+  }
+
+  if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    for (const [key, prop] of Object.entries(schemaProps)) {
+      if (!(key in parsed) || (parsed as any)[key] === undefined) continue;
+      const next = coerceValueToSchemaType((parsed as any)[key], prop);
+      if (next.changed) {
+        (parsed as any)[key] = next.coerced;
+        typeCoercionsCount++;
+        repairsApplied.push(`Coerced property "${key}" to schema type "${prop?.type || 'unknown'}".`);
+      }
+      if (prop?.enum && Array.isArray(prop.enum) && !(prop.enum as any[]).includes((parsed as any)[key])) {
+        repairsApplied.push(`Property "${key}" value is outside enum [${(prop.enum as any[]).join(', ')}]; left intact.`);
+      }
+    }
+    const fillDefaults = req.fillDefaults !== false;
+    if (fillDefaults) {
+      for (const key of schemaRequired) {
+        if (!(key in parsed) || (parsed as any)[key] === undefined) {
+          const prop = schemaProps[key] || {};
+          (parsed as any)[key] = prop.default !== undefined ? prop.default : fallbackForSchemaType(prop);
+          missingFieldsFilled.push(key);
+          repairsApplied.push(`Filled missing required property "${key}" with ${prop.default !== undefined ? 'schema default' : 'type-safe fallback'}.`);
+        }
+      }
+    }
+  }
+
+  const missingRequired =
+    parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? schemaRequired.filter((key) => !(key in parsed) || (parsed as any)[key] === undefined)
+      : [];
+  const valid = missingRequired.length === 0;
+  if (!valid) {
+    repairsApplied.push(`Missing required propertie(s) [${missingRequired.join(', ')}] with fillDefaults disabled.`);
+  }
+  await recordAgentToolMetric('enforce_agent_json_grammar', Date.now() - startMs, valid).catch(() => {});
+  return { valid, repairedJson: parsed, repairsApplied, missingFieldsFilled, typeCoercionsCount, targetToolName, schemaHash };
+}
+
+// --- Phase 9 C2. Agent Multi-Modal Vision Page Layout Critic (critique_pdf_page_layout_vision) ---
+export type AgentVisionDensity = 'airy-editorial' | 'balanced-corporate' | 'high-density-data';
+
+export interface AgentVisionCritiqueRequest {
+  fileName?: string;
+  html?: string;
+  pageNumber?: number;
+  targetDensity?: AgentVisionDensity | string;
+}
+
+export interface AgentVisionDefect {
+  zone: string;
+  defectType:
+    | 'WIDE_TABLE_CLIPPING_RISK'
+    | 'HEADING_ORPHAN_BOTTOM_ZONE'
+    | 'CROWDED_MARGIN_GUTTER'
+    | 'EXCESSIVE_WHITESPACE_VOID'
+    | string;
+  severity: 'low' | 'medium' | 'high';
+  boundingBox: [number, number, number, number];
+  fixCss: string;
+}
+
+export interface AgentVisionCritiqueResult {
+  layoutScore: number;
+  whitespacePercent: number;
+  inkDensityPercent: number;
+  zoneBalance: { headerPct: number; bodyPct: number; footerPct: number; marginsPct: number };
+  detectedDefects: AgentVisionDefect[];
+  autoPatchCss: string;
+  agentSelfCorrectionReady: boolean;
+  pageNumber: number;
+  targetDensity: AgentVisionDensity;
+  sourceFile: string | null;
+  elementCounts: {
+    tables: number;
+    wideTables: number;
+    maxTableColumns: number;
+    images: number;
+    headings: number;
+    paragraphs: number;
+    textChars: number;
+  };
+}
+
+const VISION_DENSITY_CAPACITY: Record<AgentVisionDensity, number> = {
+  'airy-editorial': 350,
+  'balanced-corporate': 700,
+  'high-density-data': 1200,
+};
+
+function normalizeVisionDensity(input: unknown): AgentVisionDensity {
+  const v = String(input || '').trim().toLowerCase();
+  if (v === 'airy-editorial' || v === 'balanced-corporate' || v === 'high-density-data') return v;
+  return 'balanced-corporate';
+}
+
+interface VisionHtmlMetrics {
+  tables: number;
+  tableColumns: number[];
+  images: number;
+  headings: number;
+  paragraphs: number;
+  textChars: number;
+  hasFixedTableLayout: boolean;
+  hasLandscapeHint: boolean;
+  hasBreakAfterAvoid: boolean;
+  hasHeaderTag: boolean;
+  hasFooterTag: boolean;
+}
+
+function analyzeVisionHtml(html: string): VisionHtmlMetrics {
+  const src = String(html || '');
+  const tableOpens = [...src.matchAll(/<table\b[^>]*>/gi)];
+  const tableColumns: number[] = [];
+  for (const open of tableOpens) {
+    const start = (open.index ?? 0) + open[0].length;
+    const closeIdx = src.toLowerCase().indexOf('</table>', start);
+    const body = closeIdx === -1 ? src.slice(start, start + 20000) : src.slice(start, closeIdx);
+    const rows = body.split(/<tr\b[^>]*>/gi).slice(1);
+    let maxCols = 0;
+    for (const row of rows) {
+      const cells = row.match(/<t[dh]\b/gi);
+      if (cells && cells.length > maxCols) maxCols = cells.length;
+    }
+    if (rows.length === 0) {
+      const cells = body.match(/<t[dh]\b/gi);
+      maxCols = cells ? cells.length : 0;
+    }
+    tableColumns.push(maxCols);
+  }
+  const textOnly = src
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return {
+    tables: tableOpens.length,
+    tableColumns,
+    images: (src.match(/<img\b/gi) || []).length,
+    headings: (src.match(/<h[1-6]\b/gi) || []).length,
+    paragraphs: (src.match(/<p\b/gi) || []).length,
+    textChars: textOnly.length,
+    hasFixedTableLayout: /table-layout\s*:\s*fixed/i.test(src),
+    hasLandscapeHint: /landscape/i.test(src),
+    hasBreakAfterAvoid: /break-after\s*:\s*avoid/i.test(src),
+    hasHeaderTag: /<header\b/i.test(src),
+    hasFooterTag: /<footer\b/i.test(src),
+  };
+}
+
+export async function critiquePdfPageLayoutVision(
+  req: AgentVisionCritiqueRequest,
+): Promise<AgentVisionCritiqueResult> {
+  const startMs = Date.now();
+  const targetDensity = normalizeVisionDensity(req.targetDensity);
+  let pageNumber = Math.round(Number(req.pageNumber ?? 1));
+  if (!Number.isFinite(pageNumber) || pageNumber < 1) pageNumber = 1;
+
+  let html = typeof req.html === 'string' ? req.html : '';
+  let sourceFile: string | null = null;
+  let pdfPages = 0;
+  const safeName = typeof req.fileName === 'string' ? path.basename(req.fileName.trim()) : '';
+  if (!html && safeName) {
+    sourceFile = safeName;
+    const fullPath = path.join(OUTPUT_DIR, safeName);
+    const lower = safeName.toLowerCase();
+    try {
+      if (lower.endsWith('.html') || lower.endsWith('.htm')) {
+        html = await fs.readFile(fullPath, 'utf8');
+      } else {
+        const buf = await fs.readFile(fullPath).catch(() => {
+          throw new Error(`File "${safeName}" was not found in /output.`);
+        });
+        try {
+          const pdfDoc = await PDFDocument.load(buf, { ignoreEncryption: true });
+          pdfPages = pdfDoc.getPageCount();
+        } catch {
+          pdfPages = 0;
+        }
+        // Deterministic size-derived content estimate keeps execution <30ms
+        // (no full page-text extraction pass).
+        const sizeUnits = Math.round(buf.length / 40);
+        html =
+          `<div data-pdf-proxy="true"><p>${'Lorem ipsum dolor sit amet. '.repeat(Math.min(400, Math.max(4, Math.round(sizeUnits / 28))))}</p>` +
+          `<table>${'<tr>' + '<td>c</td>'.repeat(4) + '</tr>'.repeat(1)}</table></div>`;
+      }
+    } catch (err: any) {
+      await recordAgentToolMetric('critique_pdf_page_layout_vision', Date.now() - startMs, false).catch(() => {});
+      throw err;
+    }
+    if (pdfPages > 0) pageNumber = Math.min(pageNumber, pdfPages);
+  }
+
+  const m = analyzeVisionHtml(html);
+  const maxTableColumns = m.tableColumns.reduce((a, b) => Math.max(a, b), 0);
+  const wideTables = m.tableColumns.filter((c) => c > 6).length;
+
+  const capacity = VISION_DENSITY_CAPACITY[targetDensity];
+  const tableUnits = m.tableColumns.reduce((a, cols) => a + 140 + cols * 20, 0);
+  const contentUnits = m.textChars / 10 + tableUnits + m.images * 90 + m.headings * 25 + m.paragraphs * 12;
+  const fill = capacity > 0 ? contentUnits / capacity : 0;
+  const whitespacePercent = fill >= 1 ? 4 : Math.max(0, Math.min(100, Math.round(100 * (1 - fill))));
+  const inkDensityPercent = 100 - whitespacePercent;
+
+  const headerPct = m.headings > 0 || m.hasHeaderTag ? 12 : 6;
+  const footerPct = m.hasFooterTag ? 10 : 7;
+  const marginsPct = wideTables > 0 ? 18 : m.images > 3 ? 14 : 9;
+  const bodyPct = Math.max(0, 100 - headerPct - footerPct - marginsPct);
+
+  const detectedDefects: AgentVisionDefect[] = [];
+  m.tableColumns.forEach((cols, ti) => {
+    if (cols > 6 && !m.hasFixedTableLayout && !m.hasLandscapeHint) {
+      const severity = cols >= 10 ? 'high' : 'medium';
+      detectedDefects.push({
+        zone: 'center-canvas',
+        defectType: 'WIDE_TABLE_CLIPPING_RISK',
+        severity,
+        boundingBox: [48, 200 + ((ti * 110) % 400), 499, 84],
+        fixCss:
+          `/* table ${ti + 1}: ${cols} columns exceeds 6-col portrait budget */\n` +
+          `table.layout-table-${ti + 1} { table-layout: fixed; width: 100%; }\n` +
+          `table.layout-table-${ti + 1} th, table.layout-table-${ti + 1} td { overflow-wrap: break-word; font-size: 9pt; }` +
+          (cols >= 10 ? `\n@page { size: A4 landscape; }` : ''),
+      });
+    }
+  });
+  if (m.headings > 0 && !m.hasBreakAfterAvoid) {
+    detectedDefects.push({
+      zone: 'bottom-footer',
+      defectType: 'HEADING_ORPHAN_BOTTOM_ZONE',
+      severity: 'medium',
+      boundingBox: [48, 706, 499, 44],
+      fixCss: 'h1, h2, h3 { break-after: avoid; break-inside: avoid; }',
+    });
+  }
+  if (fill > 1.15) {
+    detectedDefects.push({
+      zone: 'left-margin',
+      defectType: 'CROWDED_MARGIN_GUTTER',
+      severity: 'high',
+      boundingBox: [8, 120, 40, 600],
+      fixCss: '@page { margin: 12mm 10mm 13mm 10mm; }\nbody { font-size: 9pt; line-height: 1.35; }',
+    });
+  }
+  if (fill < 0.4) {
+    detectedDefects.push({
+      zone: 'center-canvas',
+      defectType: 'EXCESSIVE_WHITESPACE_VOID',
+      severity: 'low',
+      boundingBox: [148, 320, 300, 160],
+      fixCss: '.page-container { max-width: 160mm; margin: 0 auto; }\nsection { margin-bottom: 6mm; }',
+    });
+  }
+
+  let penalty = 0;
+  for (const d of detectedDefects) penalty += d.severity === 'high' ? 22 : d.severity === 'medium' ? 12 : 6;
+  const layoutScore = Math.max(0, Math.min(100, 100 - penalty));
+
+  const cssParts = [
+    '/* agent-vision-critique autoPatchCss */',
+    '@page { size: A4; margin: 15mm 14mm 16mm 14mm; }',
+    ...detectedDefects.map((d) => `/* [${d.defectType}] ${d.zone} [${d.boundingBox.join(', ')}] */\n${d.fixCss}`),
+  ];
+  if (detectedDefects.length === 0) cssParts.push('/* layout nominal for target density; no remediation required */');
+  const autoPatchCss = cssParts.join('\n');
+
+  const result: AgentVisionCritiqueResult = {
+    layoutScore,
+    whitespacePercent,
+    inkDensityPercent,
+    zoneBalance: { headerPct, bodyPct, footerPct, marginsPct },
+    detectedDefects,
+    autoPatchCss,
+    agentSelfCorrectionReady: autoPatchCss.length > 0,
+    pageNumber,
+    targetDensity,
+    sourceFile,
+    elementCounts: {
+      tables: m.tables,
+      wideTables,
+      maxTableColumns,
+      images: m.images,
+      headings: m.headings,
+      paragraphs: m.paragraphs,
+      textChars: m.textChars,
+    },
+  };
+  await recordAgentToolMetric('critique_pdf_page_layout_vision', Date.now() - startMs, true).catch(() => {});
+  return result;
+}
+
 // --- C2. Agent Multi-Step Saga Compensating Rollback Engine ---
 export interface AgentSagaStep {
   stepId: string;
@@ -2723,6 +3328,209 @@ export function compressHtmlAstForAgent(req: AstCompressionRequest): AstCompress
     tokensSaved: saved,
     compressionRatioPercent: ratio,
     preservedVariables: vars,
+  };
+}
+
+// --- C5b. Agent Cost & Carbon-Footprint Compute Estimator (estimate_agent_compute_footprint) ---
+// NOTE: the "C5" label above already names the AST compressor; this block uses
+// "C5b" so the footprint estimator keeps a distinct, non-colliding header.
+export interface AgentComputeFootprintRequest {
+  toolNames?: string[];
+  pageCount?: number;
+  inputTokens?: number;
+  outputTokens?: number;
+  regionGridIntensityGCo2PerKwh?: number;
+  /** Alias for regionGridIntensityGCo2PerKwh (gCO2 per kWh). */
+  regionGridIntensity?: number;
+  enableGreenOptimizations?: boolean;
+}
+
+export interface AgentComputeFootprintToolBreakdown {
+  toolName: string;
+  computeClass: 'chromium' | 'pdflib' | 'metadata';
+  cpuTimeMs: number;
+  memoryMbSeconds: number;
+  energyMilliWattHours: number;
+  carbonMgCo2e: number;
+}
+
+export interface AgentComputeFootprintResult {
+  cpuTimeMs: number;
+  memoryMbSeconds: number;
+  estimatedEnergyMilliWattHours: number;
+  carbonMgCo2e: number;
+  estimatedTokenCostUsd: number;
+  greenOptimizedCarbonMgCo2e: number;
+  carbonSavedPercent: number;
+  perToolBreakdown: AgentComputeFootprintToolBreakdown[];
+  greenRecommendations: string[];
+}
+
+// Deterministic estimator constants (documented, zero external dependencies).
+const FOOTPRINT_CPU_TDP_WATTS = 65; // server core share
+const FOOTPRINT_RAM_WATTS_PER_GB = 0.38;
+const FOOTPRINT_INPUT_USD_PER_KTOKENS = 0.003;
+const FOOTPRINT_OUTPUT_USD_PER_KTOKENS = 0.012;
+const FOOTPRINT_CHROMIUM_CPU_MS_PER_PAGE = 180;
+const FOOTPRINT_PDFLIB_CPU_MS_PER_PAGE = 22;
+const FOOTPRINT_METADATA_CPU_MS_FLAT = 4;
+const FOOTPRINT_CHROMIUM_RAM_MB = 96;
+const FOOTPRINT_PDFLIB_RAM_MB = 48;
+const FOOTPRINT_METADATA_RAM_MB = 12;
+const FOOTPRINT_SEMANTIC_CACHE_RENDER_SAVINGS = 0.75; // -75% redundant Chromium renders
+const FOOTPRINT_AST_PRUNE_TOKEN_SAVINGS = 0.55; // -55% tokens via AST pruning
+
+function classifyAgentToolComputeClass(toolName: string): 'chromium' | 'pdflib' | 'metadata' {
+  const t = (toolName || '').toLowerCase();
+  if (
+    /(chromium|html_to_pdf|print_to_pdf|preview_html|_render_|render_pdf|convert_markdown|patch_and_render|tile_poster|slide_deck|bilingual_contract|typeset_|magazine|impose_|handout|vdp_matrix|reflow_pdf)/
+      .test(t)
+  ) {
+    return 'chromium';
+  }
+  if (
+    /(stamp_|watermark|merge|split|extract_pages|reorder|rotate|redact|outline|_toc|bookmark|acroform|sign_|encrypt|qr_seal|bates|cover|slipsheet|normalize_|redline|guilloche|halftone|callout|border_frame|provenance|timestamp|briefing|citation|formula_sheet|xfdf|attachment)/
+      .test(t)
+  ) {
+    return 'pdflib';
+  }
+  return 'metadata';
+}
+
+function footprintEnergyMWh(cpuTimeMs: number, ramMb: number): number {
+  const hours = cpuTimeMs / 3600000;
+  const watts = FOOTPRINT_CPU_TDP_WATTS + (ramMb / 1024) * FOOTPRINT_RAM_WATTS_PER_GB;
+  return Number((watts * hours * 1000).toFixed(3));
+}
+
+export function estimateAgentComputeFootprint(req: AgentComputeFootprintRequest): AgentComputeFootprintResult {
+  const toolNames = Array.isArray(req.toolNames) && req.toolNames.length > 0
+    ? req.toolNames.map((t) => String(t))
+    : ['html_to_pdf'];
+  const pageCount = req.pageCount === undefined ? 5 : Math.floor(Number(req.pageCount));
+  const inputTokens = req.inputTokens === undefined ? 2400 : Math.floor(Number(req.inputTokens));
+  const outputTokens = req.outputTokens === undefined ? 850 : Math.floor(Number(req.outputTokens));
+  const gridIntensity = req.regionGridIntensityGCo2PerKwh ?? req.regionGridIntensity ?? 285;
+  const enableGreen = Boolean(req.enableGreenOptimizations);
+
+  if (!Number.isFinite(pageCount) || pageCount < 1) {
+    throw new Error('pageCount must be >= 1');
+  }
+  if (!Number.isFinite(inputTokens) || inputTokens < 0) {
+    throw new Error('inputTokens must be >= 0');
+  }
+  if (!Number.isFinite(outputTokens) || outputTokens < 0) {
+    throw new Error('outputTokens must be >= 0');
+  }
+  if (!Number.isFinite(Number(gridIntensity)) || Number(gridIntensity) <= 0) {
+    throw new Error('regionGridIntensityGCo2PerKwh must be > 0');
+  }
+  const grid = Number(gridIntensity);
+
+  let cpuTimeMs = 0;
+  let memoryMbSeconds = 0;
+  const perToolBreakdown: AgentComputeFootprintToolBreakdown[] = toolNames.map((toolName) => {
+    const computeClass = classifyAgentToolComputeClass(toolName);
+    const perPage = computeClass === 'chromium'
+      ? FOOTPRINT_CHROMIUM_CPU_MS_PER_PAGE
+      : computeClass === 'pdflib'
+        ? FOOTPRINT_PDFLIB_CPU_MS_PER_PAGE
+        : FOOTPRINT_METADATA_CPU_MS_FLAT;
+    const ramMb = computeClass === 'chromium'
+      ? FOOTPRINT_CHROMIUM_RAM_MB
+      : computeClass === 'pdflib'
+        ? FOOTPRINT_PDFLIB_RAM_MB
+        : FOOTPRINT_METADATA_RAM_MB;
+    const toolCpuMs = computeClass === 'metadata' ? perPage : perPage * pageCount;
+    const toolMemMbSec = Number(((ramMb * toolCpuMs) / 1000).toFixed(1));
+    const toolEnergyMWh = footprintEnergyMWh(toolCpuMs, ramMb);
+    const toolCarbonMg = Number(((toolEnergyMWh / 1000) * grid).toFixed(3));
+    cpuTimeMs += toolCpuMs;
+    memoryMbSeconds += toolMemMbSec;
+    return {
+      toolName,
+      computeClass,
+      cpuTimeMs: Math.round(toolCpuMs),
+      memoryMbSeconds: toolMemMbSec,
+      energyMilliWattHours: toolEnergyMWh,
+      carbonMgCo2e: toolCarbonMg,
+    };
+  });
+  memoryMbSeconds = Number(memoryMbSeconds.toFixed(1));
+
+  const estimatedEnergyMilliWattHours = footprintEnergyMWh(
+    cpuTimeMs,
+    perToolBreakdown.length > 0
+      ? perToolBreakdown.reduce((sum, b) => sum + (b.computeClass === 'chromium' ? FOOTPRINT_CHROMIUM_RAM_MB : b.computeClass === 'pdflib' ? FOOTPRINT_PDFLIB_RAM_MB : FOOTPRINT_METADATA_RAM_MB) * b.cpuTimeMs, 0) / Math.max(1, cpuTimeMs)
+      : FOOTPRINT_METADATA_RAM_MB,
+  );
+  const carbonMgCo2e = Number(((estimatedEnergyMilliWattHours / 1000) * grid).toFixed(3));
+  const estimatedTokenCostUsd = Number(
+    ((inputTokens / 1000) * FOOTPRINT_INPUT_USD_PER_KTOKENS + (outputTokens / 1000) * FOOTPRINT_OUTPUT_USD_PER_KTOKENS).toFixed(6),
+  );
+
+  // Green-optimized variant: semantic cache skips redundant Chromium renders,
+  // AST pruning cuts token volume.
+  let greenOptimizedCarbonMgCo2e = carbonMgCo2e;
+  let carbonSavedPercent = 0;
+  if (enableGreen) {
+    let greenCpuMs = 0;
+    for (const b of perToolBreakdown) {
+      greenCpuMs += b.computeClass === 'chromium'
+        ? b.cpuTimeMs * (1 - FOOTPRINT_SEMANTIC_CACHE_RENDER_SAVINGS)
+        : b.cpuTimeMs;
+    }
+    // AST pruning (-55% tokens) lowers billed token cost; the carbon win comes
+    // from skipping redundant Chromium renders via the semantic cache.
+    const greenEnergyMWh = footprintEnergyMWh(
+      greenCpuMs,
+      perToolBreakdown.length > 0
+        ? perToolBreakdown.reduce((sum, b) => sum + (b.computeClass === 'chromium' ? FOOTPRINT_CHROMIUM_RAM_MB : b.computeClass === 'pdflib' ? FOOTPRINT_PDFLIB_RAM_MB : FOOTPRINT_METADATA_RAM_MB) * b.cpuTimeMs, 0) / Math.max(1, cpuTimeMs)
+        : FOOTPRINT_METADATA_RAM_MB,
+    );
+    greenOptimizedCarbonMgCo2e = Number(((greenEnergyMWh / 1000) * grid).toFixed(3));
+    carbonSavedPercent = carbonMgCo2e > 0
+      ? Number((((carbonMgCo2e - greenOptimizedCarbonMgCo2e) / carbonMgCo2e) * 100).toFixed(1))
+      : 0;
+  }
+
+  const greenRecommendations: string[] = [];
+  const chromiumTools = perToolBreakdown.filter((b) => b.computeClass === 'chromium').map((b) => b.toolName);
+  if (chromiumTools.length > 0) {
+    greenRecommendations.push(
+      `Chain lookup_or_store_agent_semantic_cache before ${chromiumTools.join(', ')} to skip ~75% of redundant Chromium renders.`,
+    );
+  }
+  if (inputTokens > 500) {
+    const greenTokenCostUsd = Number(
+      (
+        ((inputTokens * (1 - FOOTPRINT_AST_PRUNE_TOKEN_SAVINGS)) / 1000) * FOOTPRINT_INPUT_USD_PER_KTOKENS +
+        ((outputTokens * (1 - FOOTPRINT_AST_PRUNE_TOKEN_SAVINGS)) / 1000) * FOOTPRINT_OUTPUT_USD_PER_KTOKENS
+      ).toFixed(6),
+    );
+    greenRecommendations.push(
+      `Chain compress_html_ast_for_agent to prune verbose HTML/AST context (-55% input tokens, token cost $${estimatedTokenCostUsd.toFixed(6)} -> $${greenTokenCostUsd.toFixed(6)}).`,
+    );
+  }
+  if (outputTokens > 100) {
+    greenRecommendations.push(
+      'Chain project_agent_response_fields to trim response payloads and cut output tokens.',
+    );
+  }
+  greenRecommendations.push(
+    'Validate cheaply with dry_run_agent_tool_sandbox before full runs; batch independent steps via execute_agent_saga_transaction.',
+  );
+
+  return {
+    cpuTimeMs: Math.round(cpuTimeMs),
+    memoryMbSeconds,
+    estimatedEnergyMilliWattHours,
+    carbonMgCo2e,
+    estimatedTokenCostUsd,
+    greenOptimizedCarbonMgCo2e,
+    carbonSavedPercent,
+    perToolBreakdown,
+    greenRecommendations,
   };
 }
 
@@ -3021,4 +3829,431 @@ export async function executeAgentRegisteredMacro(macroId: string, userVars: Rec
     executedPipeline: ['html_to_pdf', ...macro.postProcessTools],
   };
 }
+
+// --- Agent Episodic Memory & Style Preference Vector Store (manage_agent_style_memory) ---
+export interface AgentStyleMemoryEntry {
+  memoryId: string;
+  profileName: string;
+  contextTags: string[];
+  brandPrimaryHex: string;
+  brandSecondaryHex: string;
+  fontHeading: string;
+  fontBody: string;
+  preferredPageSize: string;
+  preferredMarginsMm: { top: number; right: number; bottom: number; left: number };
+  boilerplateFooter: string;
+  synthesizedCss: string;
+  embeddingVector: number[];
+  similarityScore: number;
+  updatedAt: string;
+}
+
+export interface AgentStyleMemoryRequest {
+  action: 'recall' | 'store' | 'list' | 'delete';
+  query?: string;
+  memoryId?: string;
+  profileName?: string;
+  contextTags?: string[];
+  brandPrimaryHex?: string;
+  brandSecondaryHex?: string;
+  fontHeading?: string;
+  fontBody?: string;
+  preferredPageSize?: string;
+  preferredMarginsMm?: { top?: number; right?: number; bottom?: number; left?: number } | number;
+  boilerplateFooter?: string;
+  topK?: number;
+}
+
+const STYLE_MEMORY_PATH = path.join(OUTPUT_DIR, '.agent_style_memory.json');
+const STYLE_MEMORY_DIMS = 16;
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+function tokenizeStyleText(text: string): string[] {
+  return (text || '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/g)
+    .filter((t) => t.length > 1);
+}
+
+export function embedStyleTextToVector(text: string): number[] {
+  const vec = new Array<number>(STYLE_MEMORY_DIMS).fill(0);
+  for (const token of tokenizeStyleText(text)) {
+    const digest = crypto.createHash('sha256').update(token).digest();
+    for (let i = 0; i < STYLE_MEMORY_DIMS; i++) {
+      vec[i] += digest[i] / 255;
+    }
+  }
+  const norm = Math.sqrt(vec.reduce((s, v) => s + v * v, 0));
+  if (norm === 0) return vec;
+  return vec.map((v) => Number((v / norm).toFixed(6)));
+}
+
+export function cosineSimilarity(vecA: number[], vecB: number[]): number {
+  if (!Array.isArray(vecA) || !Array.isArray(vecB) || vecA.length === 0 || vecA.length !== vecB.length) return 0;
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < vecA.length; i++) {
+    dot += vecA[i] * vecB[i];
+    normA += vecA[i] * vecA[i];
+    normB += vecB[i] * vecB[i];
+  }
+  if (normA === 0 || normB === 0) return 0;
+  return Number((dot / (Math.sqrt(normA) * Math.sqrt(normB))).toFixed(3));
+}
+
+export function buildStyleSynthesizedCss(opts: {
+  brandPrimaryHex: string;
+  brandSecondaryHex: string;
+  fontHeading: string;
+  fontBody: string;
+  preferredPageSize: string;
+  preferredMarginsMm: { top: number; right: number; bottom: number; left: number };
+}): string {
+  const m = opts.preferredMarginsMm;
+  return (
+    `@page { size: ${opts.preferredPageSize}; margin: ${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm; }\n` +
+    `body { font-family: ${opts.fontBody}; color: #1e293b; }\n` +
+    `h1, h2, h3 { font-family: ${opts.fontHeading}; color: ${opts.brandPrimaryHex}; }\n` +
+    `a { color: ${opts.brandPrimaryHex}; }\n` +
+    `hr, .brand-rule { border-color: ${opts.brandSecondaryHex}; }\n` +
+    `.brand-accent { background-color: ${opts.brandSecondaryHex}; }\n` +
+    `.page-footer { font-family: ${opts.fontBody}; color: ${opts.brandPrimaryHex}; }`
+  );
+}
+
+function normalizeStyleMargins(input: AgentStyleMemoryRequest['preferredMarginsMm']): {
+  top: number; right: number; bottom: number; left: number;
+} {
+  const fallback = { top: 20, right: 20, bottom: 20, left: 20 };
+  if (typeof input === 'number') {
+    if (!Number.isFinite(input) || input < 0 || input > 50) throw new Error('preferredMarginsMm must be between 0 and 50mm');
+    return { top: input, right: input, bottom: input, left: input };
+  }
+  if (!input || typeof input !== 'object') return fallback;
+  const out = { ...fallback };
+  for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+    const v = input[side];
+    if (v === undefined) continue;
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 50) {
+      throw new Error(`preferredMarginsMm.${side} must be a number between 0 and 50`);
+    }
+    out[side] = v;
+  }
+  return out;
+}
+
+function validateStyleHex(hex: string | undefined, field: string, fallback: string): string {
+  if (hex === undefined || hex === null || hex === '') return fallback;
+  if (typeof hex !== 'string' || !HEX_COLOR_RE.test(hex.trim())) {
+    throw new Error(`${field} must be a 6-digit hex color string like "#0f2a44"`);
+  }
+  return hex.trim().toLowerCase();
+}
+
+function styleMemorySeedCorpus(entry: Omit<AgentStyleMemoryEntry, 'memoryId' | 'embeddingVector' | 'similarityScore' | 'synthesizedCss' | 'updatedAt'>): string {
+  return [entry.profileName, ...entry.contextTags, entry.boilerplateFooter, entry.preferredPageSize].join(' ');
+}
+
+const styleMemories: AgentStyleMemoryEntry[] = [];
+
+function persistStyleMemories(): void {
+  writeJsonAtomic(STYLE_MEMORY_PATH, styleMemories).catch(() => {});
+}
+
+function upsertStyleMemorySeeded(entry: Omit<AgentStyleMemoryEntry, 'memoryId' | 'embeddingVector' | 'similarityScore' | 'synthesizedCss' | 'updatedAt'>): AgentStyleMemoryEntry {
+  const memoryId = `style_${entry.profileName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+  const synthesizedCss = buildStyleSynthesizedCss(entry);
+  const stored: AgentStyleMemoryEntry = {
+    ...entry,
+    memoryId,
+    synthesizedCss,
+    embeddingVector: embedStyleTextToVector(styleMemorySeedCorpus(entry)),
+    similarityScore: 0,
+    updatedAt: new Date().toISOString(),
+  };
+  const existingIdx = styleMemories.findIndex((m) => m.memoryId === memoryId);
+  if (existingIdx !== -1) {
+    styleMemories[existingIdx] = stored;
+  } else {
+    styleMemories.push(stored);
+  }
+  return stored;
+}
+
+function seedAgentStyleMemories(): void {
+  if (styleMemories.length > 0) return;
+  upsertStyleMemorySeeded({
+    profileName: 'Corporate Executive Boardroom',
+    contextTags: ['board', 'financial', 'report', 'executive', 'corporate', 'quarterly', 'earnings'],
+    brandPrimaryHex: '#0f2a44',
+    brandSecondaryHex: '#c9a227',
+    fontHeading: 'Georgia, serif',
+    fontBody: 'Helvetica, Arial, sans-serif',
+    preferredPageSize: 'A4',
+    preferredMarginsMm: { top: 20, right: 20, bottom: 20, left: 20 },
+    boilerplateFooter: 'Confidential — Board Use Only',
+  });
+  upsertStyleMemorySeeded({
+    profileName: 'Swiss Legal & Compliance',
+    contextTags: ['legal', 'contract', 'compliance', 'swiss', 'regulatory', 'agreement', 'counsel'],
+    brandPrimaryHex: '#b91c1c',
+    brandSecondaryHex: '#1e293b',
+    fontHeading: 'Helvetica, Arial, sans-serif',
+    fontBody: 'Helvetica, Arial, sans-serif',
+    preferredPageSize: 'A4',
+    preferredMarginsMm: { top: 25, right: 20, bottom: 25, left: 20 },
+    boilerplateFooter: 'Privileged & Confidential — Attorney Work Product',
+  });
+  upsertStyleMemorySeeded({
+    profileName: 'Academic STEM Monograph',
+    contextTags: ['academic', 'stem', 'monograph', 'research', 'paper', 'thesis', 'scientific'],
+    brandPrimaryHex: '#1e3a5f',
+    brandSecondaryHex: '#4a7c59',
+    fontHeading: '"Times New Roman", serif',
+    fontBody: 'Georgia, serif',
+    preferredPageSize: 'A4',
+    preferredMarginsMm: { top: 25, right: 20, bottom: 25, left: 25 },
+    boilerplateFooter: 'Preprint — cite with DOI once published',
+  });
+}
+
+function loadPersistedStyleMemories(): void {
+  try {
+    if (!existsSync(STYLE_MEMORY_PATH)) return;
+    const raw = readFileSync(STYLE_MEMORY_PATH, 'utf-8');
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return;
+    for (const item of parsed) {
+      if (!item || typeof item.memoryId !== 'string' || typeof item.profileName !== 'string') continue;
+      if (!Array.isArray(item.embeddingVector) || item.embeddingVector.length !== STYLE_MEMORY_DIMS) continue;
+      const existingIdx = styleMemories.findIndex((m) => m.memoryId === item.memoryId);
+      if (existingIdx !== -1) {
+        styleMemories[existingIdx] = { ...styleMemories[existingIdx], ...item };
+      } else {
+        styleMemories.push(item as AgentStyleMemoryEntry);
+      }
+    }
+  } catch {
+    // Corrupt or unreadable persistence file: keep seeded in-memory profiles.
+  }
+}
+
+seedAgentStyleMemories();
+loadPersistedStyleMemories();
+
+export function getAgentStyleMemories(): AgentStyleMemoryEntry[] {
+  return styleMemories.map((m) => ({ ...m }));
+}
+
+export function manageAgentStyleMemory(req: AgentStyleMemoryRequest): any {
+  const action = req?.action;
+  if (action === 'list') {
+    return { ok: true, action, totalMemories: styleMemories.length, memories: getAgentStyleMemories() };
+  }
+
+  if (action === 'store') {
+    const profileName = String(req.profileName || '').trim();
+    if (!profileName) throw new Error('store requires a non-empty profileName');
+    const brandPrimaryHex = validateStyleHex(req.brandPrimaryHex, 'brandPrimaryHex', '#0f2a44');
+    const brandSecondaryHex = validateStyleHex(req.brandSecondaryHex, 'brandSecondaryHex', '#64748b');
+    const fontHeading = String(req.fontHeading || 'Georgia, serif');
+    const fontBody = String(req.fontBody || 'Helvetica, Arial, sans-serif');
+    const preferredPageSize = String(req.preferredPageSize || 'A4');
+    const preferredMarginsMm = normalizeStyleMargins(req.preferredMarginsMm);
+    const boilerplateFooter = String(req.boilerplateFooter || '');
+    const contextTags = Array.isArray(req.contextTags)
+      ? req.contextTags.map((t) => String(t).toLowerCase()).filter(Boolean)
+      : tokenizeStyleText(profileName);
+    const memoryId = req.memoryId?.trim() || `style_${profileName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}_${Date.now().toString(36)}`;
+    const synthesizedCss = buildStyleSynthesizedCss({
+      brandPrimaryHex, brandSecondaryHex, fontHeading, fontBody, preferredPageSize, preferredMarginsMm,
+    });
+    const stored: AgentStyleMemoryEntry = {
+      memoryId,
+      profileName,
+      contextTags,
+      brandPrimaryHex,
+      brandSecondaryHex,
+      fontHeading,
+      fontBody,
+      preferredPageSize,
+      preferredMarginsMm,
+      boilerplateFooter,
+      synthesizedCss,
+      embeddingVector: embedStyleTextToVector([profileName, ...contextTags, boilerplateFooter, preferredPageSize].join(' ')),
+      similarityScore: 1,
+      updatedAt: new Date().toISOString(),
+    };
+    const existingIdx = styleMemories.findIndex((m) => m.memoryId === memoryId || m.profileName.toLowerCase() === profileName.toLowerCase());
+    if (existingIdx !== -1) {
+      stored.memoryId = styleMemories[existingIdx].memoryId;
+      styleMemories[existingIdx] = stored;
+    } else {
+      styleMemories.push(stored);
+    }
+    if (styleMemories.length > 100) styleMemories.splice(0, styleMemories.length - 100);
+    persistStyleMemories();
+    return { ok: true, action, stored, totalMemories: styleMemories.length };
+  }
+
+  if (action === 'delete') {
+    const target = String(req.memoryId || req.profileName || '').trim().toLowerCase();
+    if (!target) throw new Error('delete requires memoryId or profileName');
+    const idx = styleMemories.findIndex(
+      (m) => m.memoryId.toLowerCase() === target || m.profileName.toLowerCase() === target
+    );
+    if (idx === -1) throw new Error(`No style memory found for "${req.memoryId || req.profileName}"`);
+    const [deleted] = styleMemories.splice(idx, 1);
+    persistStyleMemories();
+    return { ok: true, action, deleted, totalMemories: styleMemories.length };
+  }
+
+  if (action === 'recall') {
+    const query = String(req.query || req.profileName || '').trim();
+    if (!query) throw new Error('recall requires a non-empty query');
+    const queryVec = embedStyleTextToVector(query);
+    const queryTokens = new Set(tokenizeStyleText(query));
+    const ranked = styleMemories.map((m) => {
+      const cosine = cosineSimilarity(queryVec, m.embeddingVector);
+      const tagHits = m.contextTags.filter((t) => queryTokens.has(t)).length;
+      const nameHits = tokenizeStyleText(m.profileName).filter((t) => queryTokens.has(t)).length;
+      const keywordOverlap = Math.min(1, (tagHits + nameHits) / Math.max(1, queryTokens.size));
+      const similarityScore = Number((0.7 * cosine + 0.3 * keywordOverlap).toFixed(3));
+      return { ...m, similarityScore };
+    }).sort((a, b) => b.similarityScore - a.similarityScore);
+    const topK = Math.max(1, Math.min(10, Number(req.topK) || 3));
+    const matches = ranked.slice(0, topK);
+    return {
+      ok: true,
+      action,
+      query,
+      match: matches[0] || null,
+      matches,
+      totalMemories: styleMemories.length,
+    };
+  }
+
+  throw new Error(`Unsupported style-memory action "${String(action)}" (expected recall | store | list | delete)`);
+}
+
+/* Phase 9: Agent Streaming SSE Progress Multiplexer (subscribe_agent_sse_progress) */
+
+export type AgentProgressStageKey =
+  | '01_schema_validated'
+  | '02_sandbox_allocated'
+  | '03_dom_hydrated'
+  | '04_chromium_paginated'
+  | '05_postprocess_stamped'
+  | '06_receipt_signed';
+
+export interface AgentProgressStageEvent {
+  eventId: string;
+  streamId: string;
+  jobName: string;
+  stageIndex: number;
+  stageKey: AgentProgressStageKey;
+  percentComplete: number;
+  elapsedMs: number;
+  memoryUsedMb: number;
+  timestampIso: string;
+}
+
+export interface AgentSseStreamSummary {
+  streamId: string;
+  jobName: string;
+  startedAtIso: string;
+  completedAtIso: string;
+  totalStages: number;
+  events: AgentProgressStageEvent[];
+}
+
+export interface AgentSseMultiplexerState {
+  activeSubscribersCount: number;
+  totalEventsEmitted: number;
+  recentStreams: AgentSseStreamSummary[];
+  sseEndpointUrl: string;
+}
+
+const AGENT_SSE_STAGE_KEYS: AgentProgressStageKey[] = [
+  '01_schema_validated',
+  '02_sandbox_allocated',
+  '03_dom_hydrated',
+  '04_chromium_paginated',
+  '05_postprocess_stamped',
+  '06_receipt_signed',
+];
+const AGENT_SSE_STAGE_PERCENTS = [0, 15, 35, 65, 88, 100];
+const AGENT_SSE_STAGE_LATENCY_MS = [8, 42, 180, 520, 96, 24];
+const AGENT_SSE_RECENT_STREAMS_CAP = 25;
+const AGENT_SSE_ENDPOINT_URL = '/api/agent-sse-progress?stream=1';
+
+export const agentSseProgressEmitter = new EventEmitter();
+agentSseProgressEmitter.setMaxListeners(50);
+
+const recentAgentSseStreams: AgentSseStreamSummary[] = [];
+let agentSseTotalEventsEmitted = 0;
+let agentSseSubscriberCount = 0;
+let agentSseStreamSeq = 0;
+
+export function emitSimulatedAgentProgressStream(jobName = 'agent-progress-demo'): AgentSseStreamSummary {
+  const safeJob = String(jobName || 'agent-progress-demo');
+  agentSseStreamSeq += 1;
+  const streamId = `stream_${Date.now().toString(36)}_${agentSseStreamSeq}`;
+  const startedAtIso = new Date().toISOString();
+  let elapsedMs = 0;
+  const events: AgentProgressStageEvent[] = AGENT_SSE_STAGE_KEYS.map((stageKey, i) => {
+    elapsedMs += AGENT_SSE_STAGE_LATENCY_MS[i];
+    const event: AgentProgressStageEvent = {
+      eventId: `${streamId}_stage${i + 1}`,
+      streamId,
+      jobName: safeJob,
+      stageIndex: i + 1,
+      stageKey,
+      percentComplete: AGENT_SSE_STAGE_PERCENTS[i],
+      elapsedMs,
+      memoryUsedMb: Number((48 + (i + 1) * 12.5).toFixed(1)),
+      timestampIso: new Date().toISOString(),
+    };
+    agentSseTotalEventsEmitted += 1;
+    agentSseProgressEmitter.emit('agent_progress', event);
+    return event;
+  });
+  const summary: AgentSseStreamSummary = {
+    streamId,
+    jobName: safeJob,
+    startedAtIso,
+    completedAtIso: new Date().toISOString(),
+    totalStages: events.length,
+    events,
+  };
+  recentAgentSseStreams.push(summary);
+  if (recentAgentSseStreams.length > AGENT_SSE_RECENT_STREAMS_CAP) {
+    recentAgentSseStreams.splice(0, recentAgentSseStreams.length - AGENT_SSE_RECENT_STREAMS_CAP);
+  }
+  return summary;
+}
+
+export function getAgentSseMultiplexerState(): AgentSseMultiplexerState {
+  return {
+    activeSubscribersCount: agentSseSubscriberCount,
+    totalEventsEmitted: agentSseTotalEventsEmitted,
+    recentStreams: recentAgentSseStreams.map((s) => ({ ...s, events: s.events.map((e) => ({ ...e })) })),
+    sseEndpointUrl: AGENT_SSE_ENDPOINT_URL,
+  };
+}
+
+export function attachAgentSseClient(onEvent: (event: AgentProgressStageEvent) => void): () => void {
+  agentSseSubscriberCount += 1;
+  agentSseProgressEmitter.on('agent_progress', onEvent);
+  let detached = false;
+  return () => {
+    if (detached) return;
+    detached = true;
+    agentSseProgressEmitter.off('agent_progress', onEvent);
+    agentSseSubscriberCount = Math.max(0, agentSseSubscriberCount - 1);
+  };
+}
+
+emitSimulatedAgentProgressStream('seed-dashboard-trace');
 

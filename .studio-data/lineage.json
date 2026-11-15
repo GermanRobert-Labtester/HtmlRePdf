@@ -598,5 +598,89 @@
     "parentFileName": null,
     "operation": "html-convert",
     "createdAt": "2026-11-15T14:37:15.545Z"
+  },
+  "e2e_base_doc.pdf": {
+    "fileName": "e2e_base_doc.pdf",
+    "parentFileName": null,
+    "operation": "html-convert",
+    "createdAt": "2026-11-15T20:29:05.464Z"
+  },
+  "e2e_base_doc_x509_signed.pdf": {
+    "fileName": "e2e_base_doc_x509_signed.pdf",
+    "parentFileName": "e2e_base_doc.pdf",
+    "operation": "x509_digital_signature",
+    "createdAt": "2026-11-15T20:29:05.632Z"
+  },
+  "e2e_contract_matrix.pdf": {
+    "fileName": "e2e_contract_matrix.pdf",
+    "parentFileName": null,
+    "operation": "contract_clause_matrix",
+    "createdAt": "2026-11-15T20:29:06.902Z"
+  },
+  "e2e_tamper_target.pdf": {
+    "fileName": "e2e_tamper_target.pdf",
+    "parentFileName": "e2e_base_doc.pdf",
+    "operation": "x509_digital_signature",
+    "createdAt": "2026-11-15T20:30:39.543Z"
+  },
+  "a4_verify_out_pdfa3_20d25e.pdf": {
+    "fileName": "a4_verify_out_pdfa3_20d25e.pdf",
+    "parentFileName": "a4_seed_base.pdf",
+    "operation": "pdfa3_efiling_hybrid",
+    "createdAt": "2026-11-15T20:47:02.950Z"
+  },
+  "e2e_formula_sheet.pdf": {
+    "fileName": "e2e_formula_sheet.pdf",
+    "parentFileName": null,
+    "operation": "scientific_formula_sheet",
+    "createdAt": "2026-11-15T20:48:48.428Z"
+  },
+  "e2e_efiling_hybrid_pdfa3_e7689f.pdf": {
+    "fileName": "e2e_efiling_hybrid_pdfa3_e7689f.pdf",
+    "parentFileName": "e2e_efiling_hybrid.pdf",
+    "operation": "pdfa3_efiling_hybrid",
+    "createdAt": "2026-11-15T20:48:49.323Z"
+  },
+  "e2e_multilingual.pdf": {
+    "fileName": "e2e_multilingual.pdf",
+    "parentFileName": null,
+    "operation": "bidirectional_multilingual_pdf",
+    "createdAt": "2026-11-15T21:01:34.190Z"
+  },
+  "e2e_handout.pdf": {
+    "fileName": "e2e_handout.pdf",
+    "parentFileName": null,
+    "operation": "presentation_speaker_handout",
+    "createdAt": "2026-11-15T21:01:35.172Z"
+  },
+  "a7_probe_base_geospatial_grid.pdf": {
+    "fileName": "a7_probe_base_geospatial_grid.pdf",
+    "parentFileName": "a7_probe_base.pdf",
+    "operation": "geospatial_map_grid",
+    "createdAt": "2026-11-15T21:12:30.116Z"
+  },
+  "e2e_geo_stamped.pdf": {
+    "fileName": "e2e_geo_stamped.pdf",
+    "parentFileName": "e2e_base_doc.pdf",
+    "operation": "geospatial_map_grid",
+    "createdAt": "2026-11-15T21:17:58.823Z"
+  },
+  "e2e_geo_sheet.pdf": {
+    "fileName": "e2e_geo_sheet.pdf",
+    "parentFileName": null,
+    "operation": "geospatial_map_grid",
+    "createdAt": "2026-11-15T21:18:01.140Z"
+  },
+  "e2e_regex_report.pdf": {
+    "fileName": "e2e_regex_report.pdf",
+    "parentFileName": null,
+    "operation": "bulk_regex_replace",
+    "createdAt": "2026-11-15T22:36:28.170Z"
+  },
+  "e2e_accessible.pdf": {
+    "fileName": "e2e_accessible.pdf",
+    "parentFileName": null,
+    "operation": "accessibility_tag_remediation",
+    "createdAt": "2026-11-15T22:54:08.025Z"
   }
 }

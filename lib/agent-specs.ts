@@ -121,22 +121,58 @@ export const ALL_MCP_TOOL_NAMES = [
   'inspect_fedora_auditd_anomalies',
   'configure_fedora_oomd_shield',
   'enforce_fedora_crypto_policy',
+  'inspect_fedora_resolved_dns',
+  'manage_fedora_podman_quadlet',
+  'inspect_fedora_tpm2_attestation',
+  'inspect_fedora_chrony_nts',
+  'manage_fedora_nftables_sandbox',
+  'profile_fedora_ebpf_render',
+  'stream_fedora_journald_audit',
   // Phase 9 Category C: AI Agent Access & Working Optimizations
   'dry_run_agent_tool_sandbox',
   'execute_agent_saga_transaction',
   'project_agent_response_fields',
   'lookup_or_store_agent_semantic_cache',
   'compress_html_ast_for_agent',
+  'estimate_agent_compute_footprint',
   'manage_agent_dead_letter_queue',
   'schedule_agent_priority_lane_job',
   'verify_agent_tool_call_receipt',
   'execute_agent_registered_macro',
+  'enforce_agent_json_grammar',
+  'critique_pdf_page_layout_vision',
+  'manage_agent_style_memory',
+  'subscribe_agent_sse_progress',
   // Phase 9 Category D: Vector Graphics & Prepress
   'generate_vector_halftone_stipple_svg',
   'generate_polar_rose_chord_svg',
   'generate_guilloche_rosette_seal_svg',
   'simulate_spot_foil_plates_pdf',
   'generate_cad_dimension_overlay_svg',
+  // Phase 10 Category A: X.509 Digital Signature & Certificate Inspector
+  'sign_inspect_x509_pdf',
+  // Phase 10 Category A: Contract Clause Library & Risk Matrix
+  'compile_contract_clause_matrix_pdf',
+  // Phase 10 Category A: Scientific Formula Sheet Compiler
+  'compile_scientific_formula_sheet_pdf',
+  // Phase 10 Category A: PDF/A-3u E-Filing Hybrid Packager
+  'package_pdfa3_efiling_hybrid_pdf',
+  // Phase 10 Category A: Multilingual RTL/CJK Bi-Directional Typesetter
+  'typeset_bidirectional_multilingual_pdf',
+  // Phase 10 Category A: Presentation Handout & Speaker Notes Imposition
+  'impose_presentation_speaker_handout_pdf',
+  // Phase 10 Category A: Geospatial Map Scale & Coordinate Grid Stamping
+  'stamp_geospatial_map_grid_pdf',
+  // Phase 10 Category D: Regex Bulk Document Find-and-Replace Studio
+  'bulk_regex_replace_document',
+  // Phase 10 Category D: PDF Table-to-CSV/JSON Structured Data Extractor
+  'extract_pdf_tables_structured',
+  // Phase 10 Category D: WCAG 2.2 AA & PDF/UA-2 Accessibility Tag Remediator
+  'remediate_document_accessibility_tags',
+  // Phase 10 Category D: Print Color-Space & ICC Profile Gamut Warning Analyzer
+  'analyze_icc_gamut_warnings',
+  // Phase 10 Category D: Document Cryptographic Hash & Merkle-Tree Page Verifier
+  'verify_pdf_merkle_page_tree',
 ];
 
 export function buildOpenApiSpec(baseUrl: string) {
@@ -1990,6 +2026,107 @@ export const TOOL_SPEC_OVERRIDES: Record<string, Partial<CanonicalToolSpec>> = {
       required: ['policy'],
     },
   },
+  inspect_fedora_resolved_dns: {
+    category: 'Linux Runtime',
+    description: 'Inspect Fedora systemd-resolved split-DNS cache telemetry (hit rate, stub listener, upstreams) and toggle offline asset pinning.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['status', 'flush_cache', 'toggle_offline_pinning'], default: 'status' },
+        offlineAssetPinning: { type: 'boolean', default: false },
+        dnsOverTlsMode: { type: 'string', enum: ['opportunistic', 'strict'], default: 'opportunistic' },
+        flushCache: { type: 'boolean', default: false },
+      },
+    },
+  },
+  manage_fedora_podman_quadlet: {
+    category: 'Linux Runtime',
+    description: 'Manage Fedora rootless Podman Quadlet worker units (user-namespace mapping, pasta networking, memory/CPU limits) and generate .container units plus podman run commands.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['status', 'generate'], default: 'status' },
+        memoryMaxMb: { type: 'integer', default: 2048 },
+        cpuQuotaPercent: { type: 'integer', default: 200 },
+        readOnlyRootfs: { type: 'boolean', default: true },
+        networkMode: { type: 'string', enum: ['pasta', 'slirp4netns', 'none'], default: 'pasta' },
+        replicas: { type: 'integer', default: 2 },
+        imageTag: { type: 'string', default: 'quay.io/html2pdf/worker:latest' },
+      },
+    },
+  },
+  inspect_fedora_tpm2_attestation: {
+    category: 'Linux Runtime',
+    description: 'Inspect Fedora TPM2 hardware attestation (PCR 0/2/4/7/10 digests, Secure Boot, fwupd status) and generate HMAC PCR quotes bound to a caller nonce.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['inspect', 'quote'], default: 'inspect' },
+        nonce: { type: 'string', default: 'fedora-tpm2-default-nonce' },
+      },
+    },
+  },
+  inspect_fedora_chrony_nts: {
+    category: 'Linux Runtime',
+    description: 'Inspect Fedora Chrony NTS stratum, microsecond clock offset, root delay/dispersion, and NTS-KE cookie auth; trigger makestep burst sync or switch upstream NTP pool.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['inspect', 'makestep'], default: 'inspect' },
+        upstreamPool: {
+          type: 'string',
+          enum: ['fedora.pool.ntp.org', 'time.cloudflare.com', 'ptbtime1.ptb.de'],
+          default: 'fedora.pool.ntp.org',
+        },
+      },
+    },
+  },
+  manage_fedora_nftables_sandbox: {
+    category: 'Linux Runtime',
+    description: 'Manage Fedora nftables zero-trust loopback egress firewall (table inet html2pdf_sandbox): switch strict-loopback-only | allowlist-cdn-fonts | standard-egress-filter profiles and pre-flight test render URLs for SSRF to cloud metadata / RFC-1918 subnets (verdict ALLOWED | DROPPED_SSRF).',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['status', 'configure'], default: 'status' },
+        profile: {
+          type: 'string',
+          enum: ['strict-loopback-only', 'allowlist-cdn-fonts', 'standard-egress-filter'],
+          default: 'strict-loopback-only',
+        },
+        testUrl: { type: 'string' },
+      },
+    },
+  },
+  profile_fedora_ebpf_render: {
+    category: 'Linux Runtime',
+    description: 'Profile the Fedora render pipeline with a perf-style 999 Hz eBPF uprobe flamegraph across dom_parse, css_cascade_layout, fontconfig_glyph_shaping, v8_chart_hydration, skia_pdf_pagination, and qpdf_post_process stages; returns hottest symbol, tuning recommendation, and SVG flamegraph.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['status', 'profile'], default: 'status' },
+        sampleComplexity: {
+          type: 'string',
+          enum: ['light', 'standard', 'heavy-tables'],
+          default: 'standard',
+        },
+      },
+    },
+  },
+  stream_fedora_journald_audit: {
+    category: 'Linux Runtime',
+    description: 'Stream Fedora structured journalctl JSON audit entries for studio conversion, security, and agent events; filter by syslog priority, rotate/compress audit logs with zstd, and synthesize the /etc/logrotate.d/html2pdf-studio configuration.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['stream', 'rotate_now', 'update_policy'], default: 'stream' },
+        minPriority: { type: 'number', enum: [3, 4, 5, 6], default: 6 },
+        limit: { type: 'number', default: 50 },
+        rotationCycle: { type: 'string', enum: ['daily', 'weekly'], default: 'daily' },
+        maxSizeMb: { type: 'number', default: 100 },
+        compressAlgo: { type: 'string', enum: ['zstd', 'xz'], default: 'zstd' },
+      },
+    },
+  },
   // Phase 9 Category C: AI Agent Access & Working Optimizations
   dry_run_agent_tool_sandbox: {
     category: 'Extraction & QA',
@@ -2054,6 +2191,21 @@ export const TOOL_SPEC_OVERRIDES: Record<string, Partial<CanonicalToolSpec>> = {
       },
     },
   },
+  estimate_agent_compute_footprint: {
+    category: 'Extraction & QA',
+    description: 'Estimate CPU/RAM, energy (mWh), carbon (mgCO2e), and token USD cost for agent tool pipelines with green-optimized comparison.',
+    parameters: {
+      type: 'object',
+      properties: {
+        toolNames: { type: 'array', items: { type: 'string' } },
+        pageCount: { type: 'integer', default: 5 },
+        inputTokens: { type: 'integer', default: 2400 },
+        outputTokens: { type: 'integer', default: 850 },
+        regionGridIntensityGCo2PerKwh: { type: 'number', default: 285 },
+        enableGreenOptimizations: { type: 'boolean', default: false },
+      },
+    },
+  },
   manage_agent_dead_letter_queue: {
     category: 'Extraction & QA',
     description: 'Quarantine, inspect, diagnose, and autonomously repair failed agent tool calls in the DLQ.',
@@ -2097,6 +2249,67 @@ export const TOOL_SPEC_OVERRIDES: Record<string, Partial<CanonicalToolSpec>> = {
         variables: { type: 'object' },
       },
       required: ['macroId'],
+    },
+  },
+  enforce_agent_json_grammar: {
+    category: 'Extraction & QA',
+    description: 'Enforce strict JSON-Schema grammar on malformed LLM outputs with deterministic auto-repair, type coercion, and required-field defaults.',
+    parameters: {
+      type: 'object',
+      properties: {
+        rawInput: { type: 'string', description: 'Malformed LLM JSON output (string with fences, trailing commas, single quotes) or an already-parsed object' },
+        targetToolName: { type: 'string', description: 'Canonical studio tool name whose TOOL_SPEC_OVERRIDES schema validates the payload' },
+        customSchema: { type: 'object', description: 'Optional inline JSON Schema object ({ properties, required }) used instead of a tool schema' },
+        fillDefaults: { type: 'boolean', default: true },
+      },
+      required: ['rawInput'],
+    },
+  },
+  critique_pdf_page_layout_vision: {
+    category: 'Extraction & QA',
+    description: 'Critique PDF/HTML page layout geometry with bounding-box defect report, zone density scores, and auto-generated remediation CSS.',
+    parameters: {
+      type: 'object',
+      properties: {
+        fileName: { type: 'string', description: 'Existing PDF or HTML file in /output to analyze (omit when passing raw html)' },
+        html: { type: 'string', description: 'Raw HTML source to analyze directly' },
+        pageNumber: { type: 'integer', default: 1 },
+        targetDensity: { type: 'string', enum: ['airy-editorial', 'balanced-corporate', 'high-density-data'], default: 'balanced-corporate' },
+      },
+    },
+  },
+  manage_agent_style_memory: {
+    category: 'Extraction & QA',
+    description: 'Recall, store, list, or delete episodic brand style preference vectors; returns ranked profiles with ready-to-inject synthesizedCss.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['recall', 'store', 'list', 'delete'], default: 'recall' },
+        query: { type: 'string', description: 'Natural-language style intent, e.g. "board financial report style"' },
+        profileName: { type: 'string' },
+        memoryId: { type: 'string' },
+        contextTags: { type: 'array', items: { type: 'string' } },
+        brandPrimaryHex: { type: 'string' },
+        brandSecondaryHex: { type: 'string' },
+        fontHeading: { type: 'string' },
+        fontBody: { type: 'string' },
+        preferredPageSize: { type: 'string' },
+        preferredMarginsMm: { type: 'object' },
+        boilerplateFooter: { type: 'string' },
+        topK: { type: 'integer', default: 3 },
+      },
+      required: ['action'],
+    },
+  },
+  subscribe_agent_sse_progress: {
+    category: 'Extraction & QA',
+    description: 'Subscribe to the multiplexed 6-stage agent SSE progress stream; returns a milestone snapshot or emits a simulated test stream.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['snapshot', 'emit_test_stream'], default: 'snapshot' },
+        jobName: { type: 'string', description: 'Job name for the simulated progress stream' },
+      },
     },
   },
   // Phase 9 Category D: Vector Graphics & Prepress
@@ -2163,6 +2376,231 @@ export const TOOL_SPEC_OVERRIDES: Record<string, Partial<CanonicalToolSpec>> = {
         drawingNumber: { type: 'string', default: 'DWG-ENG-01' },
         drawingTitle: { type: 'string' },
         dimensions: { type: 'array', items: { type: 'object' } },
+      },
+    },
+  },
+  // Phase 10 Category A: X.509 Digital Signature & Certificate Inspector
+  sign_inspect_x509_pdf: {
+    category: 'Security & Signing',
+    description: 'Sign a PDF with a deterministic X.509 certificate seal (visual stamp + /SigFlags digest dictionary) or inspect/verify an existing signature for tampering.',
+    parameters: {
+      type: 'object',
+      properties: {
+        fileName: { type: 'string' },
+        action: { type: 'string', enum: ['sign', 'inspect', 'verify'], default: 'sign' },
+        signerName: { type: 'string' },
+        signerEmail: { type: 'string' },
+        organization: { type: 'string' },
+        keyAlgorithm: { type: 'string', enum: ['RSA-2048', 'ECDSA-P256'], default: 'RSA-2048' },
+        reason: { type: 'string' },
+        location: { type: 'string' },
+        contactInfo: { type: 'string' },
+        pageNumber: { type: 'integer' },
+        widgetBounds: { type: 'object' },
+        outputFileName: { type: 'string' },
+        dryRun: { type: 'boolean', default: false },
+      },
+      required: ['fileName'],
+    },
+  },
+  // Phase 10 Category A: Contract Clause Library & Risk Matrix
+  compile_contract_clause_matrix_pdf: {
+    category: 'Legal & Discovery',
+    description: 'Compile a modular commercial contract (8 clauses: indemnification, liability, IP, termination, confidentiality, governing law, force majeure, data privacy) with posture-aware risk scoring and an Executive Risk Matrix cover into a print-ready PDF.',
+    parameters: {
+      type: 'object',
+      properties: {
+        contractTitle: { type: 'string' },
+        partyA: { type: 'string' },
+        partyB: { type: 'string' },
+        effectiveDate: { type: 'string' },
+        governingJurisdiction: { type: 'string' },
+        selectedClauses: { type: 'array', items: { type: 'object' } },
+        includeRiskMatrixCover: { type: 'boolean', default: true },
+        outputFileName: { type: 'string' },
+        previewOnly: { type: 'boolean', default: false },
+        dryRun: { type: 'boolean', default: false },
+      },
+    },
+  },
+  // Phase 10 Category A: Scientific Formula Sheet Compiler
+  compile_scientific_formula_sheet_pdf: {
+    category: 'Graphics & Prepress',
+    description: 'Compile a multi-column STEM formula sheet (15 curated equations, CODATA constants table, parametric SVG coordinate plot) into a print-ready PDF.',
+    parameters: {
+      type: 'object',
+      properties: {
+        sheetTitle: { type: 'string' },
+        courseCode: { type: 'string' },
+        author: { type: 'string' },
+        columns: { type: 'integer', enum: [2, 3], default: 2 },
+        domains: { type: 'array', items: { type: 'string' } },
+        customFormulas: { type: 'array', items: { type: 'object' } },
+        plotType: { type: 'string', enum: ['gaussian-distribution', 'damped-oscillator', 'fourier-square-wave', 'vector-field-grid'], default: 'gaussian-distribution' },
+        includeConstantsTable: { type: 'boolean', default: true },
+        outputFileName: { type: 'string' },
+        previewOnly: { type: 'boolean', default: false },
+        dryRun: { type: 'boolean', default: false },
+      },
+    },
+  },
+  // Phase 10 Category A: PDF/A-3u E-Filing Hybrid Packager
+  package_pdfa3_efiling_hybrid_pdf: {
+    category: 'Legal & Discovery',
+    description: 'Package a PDF/A-3u hybrid archive embedding UBL 2.1 XML and JSON e-filing payloads as associated file streams with XMP conformance metadata.',
+    parameters: {
+      type: 'object',
+      properties: {
+        fileName: { type: 'string' },
+        documentType: { type: 'string', enum: ['tax-efiling', 'ubl-invoice', 'regulatory-filing', 'customs-manifest'], default: 'ubl-invoice' },
+        issuerName: { type: 'string' },
+        issuerTaxId: { type: 'string' },
+        recipientName: { type: 'string' },
+        filingReference: { type: 'string' },
+        lineItems: { type: 'array', items: { type: 'object' } },
+        currency: { type: 'string' },
+        customJsonPayload: { type: 'object' },
+        outputFileName: { type: 'string' },
+        previewOnly: { type: 'boolean', default: false },
+        dryRun: { type: 'boolean', default: false },
+      },
+    },
+  },
+  // Phase 10 Category A: Multilingual RTL/CJK Bi-Directional Typesetter
+  typeset_bidirectional_multilingual_pdf: {
+    category: 'Graphics & Prepress',
+    description: 'Typeset mixed LTR/RTL (Arabic/Hebrew) and CJK paragraphs with bidi isolation, ruby furigana annotations, parallel bilingual columns, and vertical-rl writing mode into a print-ready PDF.',
+    parameters: {
+      type: 'object',
+      properties: {
+        title: { type: 'string' },
+        primaryScript: { type: 'string', enum: ['mixed-bidi', 'arabic-rtl', 'hebrew-rtl', 'japanese-cjk', 'simplified-chinese'], default: 'mixed-bidi' },
+        writingMode: { type: 'string', enum: ['horizontal-tb', 'vertical-rl'], default: 'horizontal-tb' },
+        blocks: { type: 'array', items: { type: 'object' } },
+        enableRubyAnnotations: { type: 'boolean', default: true },
+        parallelColumns: { type: 'boolean', default: false },
+        outputFileName: { type: 'string' },
+        previewOnly: { type: 'boolean', default: false },
+        dryRun: { type: 'boolean', default: false },
+      },
+    },
+  },
+  // Phase 10 Category A: Presentation Handout & Speaker Notes Imposition
+  impose_presentation_speaker_handout_pdf: {
+    category: 'Graphics & Prepress',
+    description: 'Impose a slide deck with speaker notes into 3-up ruled audience notes, 2-up speaker script, or 4-up compact grid handout sheets.',
+    parameters: {
+      type: 'object',
+      properties: {
+        html: { type: 'string' },
+        slidesText: { type: 'string' },
+        deckTitle: { type: 'string' },
+        presenterName: { type: 'string' },
+        layoutMode: { type: 'string', enum: ['3-up-ruled-notes', '2-up-speaker-script', '4-up-compact-grid'], default: '3-up-ruled-notes' },
+        noteLinesCount: { type: 'number', default: 8 },
+        includeActionCheckboxes: { type: 'boolean', default: true },
+        outputFileName: { type: 'string' },
+        previewOnly: { type: 'boolean', default: false },
+        dryRun: { type: 'boolean', default: false },
+      },
+    },
+  },
+  // Phase 10 Category A: Geospatial Map Scale & Coordinate Grid Stamping
+  stamp_geospatial_map_grid_pdf: {
+    category: 'Graphics & Prepress',
+    description: 'Generate a cartographic UTM/Lat-Lon graticule sheet with north arrow and graphic scale bar, optionally stamping it onto an existing site-plan PDF.',
+    parameters: {
+      type: 'object',
+      properties: {
+        fileName: { type: 'string' },
+        datum: { type: 'string', enum: ['WGS84', 'NAD83', 'ETRS89', 'OSGB36'], default: 'WGS84' },
+        projection: { type: 'string', enum: ['UTM-Zone-30N', 'Web-Mercator-EPSG3857', 'Geographic-LatLon'], default: 'Geographic-LatLon' },
+        scaleRatio: { type: 'string', enum: ['1:500', '1:1000', '1:2500', '1:10000', '1:50000'], default: '1:1000' },
+        originLat: { type: 'number' },
+        originLon: { type: 'number' },
+        magneticDeclinationDeg: { type: 'number', default: 0 },
+        gridSpacingMm: { type: 'number', default: 20 },
+        siteTitle: { type: 'string' },
+        outputFileName: { type: 'string' },
+        stampPdf: { type: 'boolean', default: true },
+        previewOnly: { type: 'boolean', default: false },
+        dryRun: { type: 'boolean', default: false },
+      },
+    },
+  },
+  // Phase 10 Category D: Regex Bulk Document Find-and-Replace Studio
+  bulk_regex_replace_document: {
+    category: 'Core Convert',
+    description: 'Execute ordered multi-rule regex find-and-replace across an HTML document with capture-group substitution, per-rule match counts, before/after snippets, and optional PDF compilation.',
+    parameters: {
+      type: 'object',
+      properties: {
+        content: { type: 'string' },
+        rules: { type: 'array', items: { type: 'object' } },
+        preset: { type: 'string', enum: ['redact-emails-phones', 'normalize-dates-iso', 'upgrade-legacy-tags', 'custom'], default: 'custom' },
+        renderPdf: { type: 'boolean', default: false },
+        outputFileName: { type: 'string' },
+        dryRun: { type: 'boolean', default: false },
+      },
+    },
+  },
+  extract_pdf_tables_structured: {
+    category: 'Extraction & QA',
+    description: 'Extract structured tables from HTML markup or PDF page text into JSON records, RFC-4180 CSV, Markdown tables, and numeric column statistics (sum/avg/min/max).',
+    parameters: {
+      type: 'object',
+      properties: {
+        fileName: { type: 'string' },
+        html: { type: 'string' },
+        outputFormat: { type: 'string', enum: ['all', 'json', 'csv', 'markdown'], default: 'all' },
+        detectNumericStats: { type: 'boolean', default: true },
+        dryRun: { type: 'boolean', default: false },
+      },
+    },
+  },
+  remediate_document_accessibility_tags: {
+    category: 'Extraction & QA',
+    description: 'Auto-remediate HTML for WCAG 2.2 AA & PDF/UA-2: infer img alt text, inject svg ARIA roles, convert headerless table rows to th scope=col, normalize heading hierarchy, ensure html lang + title, with before/after scores and optional tagged PDF compile.',
+    parameters: {
+      type: 'object',
+      properties: {
+        html: { type: 'string' },
+        defaultLanguage: { type: 'string', enum: ['en', 'de', 'fr', 'ja', 'ar'], default: 'en' },
+        documentTitle: { type: 'string' },
+        autoFixHeadingHierarchy: { type: 'boolean', default: true },
+        autoTagTables: { type: 'boolean', default: true },
+        renderPdf: { type: 'boolean', default: false },
+        outputFileName: { type: 'string' },
+        dryRun: { type: 'boolean', default: false },
+      },
+    },
+  },
+  analyze_icc_gamut_warnings: {
+    category: 'Extraction & QA',
+    description: 'Analyze document sRGB colors against a press ICC profile (FOGRA39, SWOP v2, GRACoL 2013, FOGRA29 Uncoated): RGB-to-CMYK with profile ink curves, round-trip Delta-E gamut shift, TAC overflow flags, press-safe hex replacements, and remediated HTML/CSS.',
+    parameters: {
+      type: 'object',
+      properties: {
+        html: { type: 'string' },
+        css: { type: 'string' },
+        iccProfile: { type: 'string', enum: ['FOGRA39-Coated', 'SWOP-v2-Coated', 'GRACoL-2013', 'FOGRA29-Uncoated'], default: 'FOGRA39-Coated' },
+        maxTacPercent: { type: 'number', default: 300 },
+        autoReplaceOutOfGamut: { type: 'boolean', default: true },
+        dryRun: { type: 'boolean', default: false },
+      },
+    },
+  },
+  verify_pdf_merkle_page_tree: {
+    category: 'Extraction & QA',
+    description: 'Build a per-page SHA-256 Merkle tree for a PDF (or HTML sections): leaf hashes over normalized text + dimensions, binary tree with odd-node duplication, master root hex, and single-page sibling inclusion proofs verified without exposing other pages.',
+    parameters: {
+      type: 'object',
+      properties: {
+        fileName: { type: 'string' },
+        html: { type: 'string' },
+        verifyPageNumber: { type: 'number', default: 1 },
+        pageNumber: { type: 'number' },
+        dryRun: { type: 'boolean', default: false },
       },
     },
   },

@@ -1,0 +1,47 @@
+{
+  "e2e_base_doc_x509_signed.pdf": {
+    "fileName": "e2e_base_doc_x509_signed.pdf",
+    "contentSha256": "a2cfac1b8fe88eff636f5a27aa8820ccacd792982056121df418b11a4a9a8e6b",
+    "signatureHex": "46b5692d77c56263141abf8099d07b6ad9bf6bbc6bda1d6d7051979b20aee45d",
+    "certificate": {
+      "subjectCn": "Ada Lovelace",
+      "organization": "Analytical Engines Ltd",
+      "issuerCn": "HTML2PDF Studio Document Authority",
+      "serialHex": "05DE31EE0A097F68",
+      "validFrom": "2026-11-15T20:29:05.567Z",
+      "validTo": "2029-02-17T20:29:05.567Z",
+      "keyAlgorithm": "RSA-2048",
+      "sha256Thumbprint": "B79EC06A441962008B24C201E8EDB3E75232CDFD0DA046F3703EB4F9A7A2C27C"
+    },
+    "signedAt": "2026-11-15T20:29:05.566Z",
+    "fileSize": 15896,
+    "signerEmail": "ada@studio.local",
+    "reason": "E2E approval",
+    "location": "London, UK",
+    "contactInfo": "",
+    "pageNumber": 1
+  },
+  "e2e_tamper_target.pdf": {
+    "fileName": "e2e_tamper_target.pdf",
+    "contentSha256": "4433809980d22f1b9d60a4fb19c4f75927663814bdb6e3371f5bfcbc9e483d35",
+    "fileSha256": "0f556474faf4e7c462b027636e05c56134ad48eb7598edf07479cd5a13864ac9",
+    "signatureHex": "4acbc43175c43959445afcaee1fe8b42fa16ad8dbbede46f16d3d74612fa33ec",
+    "certificate": {
+      "subjectCn": "Ada Lovelace",
+      "organization": "Analytical Engines Ltd",
+      "issuerCn": "HTML2PDF Studio Document Authority",
+      "serialHex": "05DE31EE0A097F68",
+      "validFrom": "2026-11-15T20:30:39.334Z",
+      "validTo": "2029-02-17T20:30:39.334Z",
+      "keyAlgorithm": "RSA-2048",
+      "sha256Thumbprint": "B79EC06A441962008B24C201E8EDB3E75232CDFD0DA046F3703EB4F9A7A2C27C"
+    },
+    "signedAt": "2026-11-15T20:30:39.332Z",
+    "fileSize": 15903,
+    "signerEmail": "ada@studio.local",
+    "reason": "Tamper-cycle proof",
+    "location": "London, UK",
+    "contactInfo": "",
+    "pageNumber": 1
+  }
+}

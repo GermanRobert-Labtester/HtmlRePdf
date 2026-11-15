@@ -127,7 +127,29 @@ import {
   configureFedoraOomdShield,
   getFedoraCryptoPolicyState,
   enforceFedoraCryptoPolicy,
+  inspectFedoraResolvedDns,
+  configureFedoraResolvedDns,
+  getFedoraPodmanQuadletState,
+  generateFedoraPodmanQuadlet,
+  inspectFedoraTpm2Attestation,
+  generateFedoraTpm2Quote,
+  inspectFedoraChronyNts,
+  syncFedoraChronyNts,
+  getFedoraNftablesState,
+  configureFedoraNftablesSandbox,
+  evaluateUrlAgainstNftables,
+  getFedoraEbpfProfileState,
+  profileFedoraEbpfRender,
+  getFedoraJournaldAuditState,
+  manageFedoraJournaldAudit,
 } from './lib/linux.ts';
+import {
+  loadStudioPhase10SettingsFromDisk,
+  saveStudioPhase10SettingsToDisk,
+  resetStudioPhase10SettingsOnDisk,
+  getStudioPhase10SettingsSync,
+  type StudioPhase10Settings,
+} from './lib/studioSettings.ts';
 import {
   buildAgentCard,
   buildAiPluginManifest,
@@ -199,6 +221,7 @@ import {
   lookupOrStoreSemanticCache,
   getSemanticCacheStats,
   compressHtmlAstForAgent,
+  estimateAgentComputeFootprint,
   getAgentDlqState,
   manageAgentDeadLetterQueue,
   getAgentWfqSchedulerState,
@@ -209,6 +232,13 @@ import {
   getRegisteredAgentMacros,
   registerAgentMacro,
   executeAgentRegisteredMacro,
+  enforceAgentJsonGrammar,
+  critiquePdfPageLayoutVision,
+  manageAgentStyleMemory,
+  getAgentStyleMemories,
+  getAgentSseMultiplexerState,
+  emitSimulatedAgentProgressStream,
+  attachAgentSseClient,
 } from './lib/agentGovernance.ts';
 import { renderMarkdownToHtml, convertMarkdownToPdf } from './lib/markdownEngine.ts';
 import {
@@ -305,6 +335,21 @@ import {
   generateCadDimensionOverlaySvg,
   stampCadDimensionOverlayPdf,
 } from './lib/pdfStudioPhase9.ts';
+import {
+  inspectX509Pdf,
+  runX509PdfAction,
+  bulkRegexReplaceDocument,
+  extractPdfTablesStructured,
+  remediateDocumentAccessibilityTags,
+  analyzeIccGamutWarnings,
+  verifyPdfMerklePageTree,
+  compileContractClauseMatrixPdf,
+  compileScientificFormulaSheetPdf,
+  packagePdfA3EFilingHybridPdf,
+  typesetMultilingualPdf,
+  imposePresentationHandoutPdf,
+  stampGeospatialMapGridPdf,
+} from './lib/pdfStudioPhase10.ts';
 
 dotenv.config();
 
@@ -348,6 +393,16 @@ function getBaseUrl(req: Request, fallbackPort: number): string {
   return `http://localhost:${fallbackPort}`;
 }
 
+async function applyStudioSettingsRuntimeSync(settings: StudioPhase10Settings) {
+  const nftables = await configureFedoraNftablesSandbox({
+    profile: settings.fedoraSandboxPolicy.ssrfLoopbackStrictMode
+      ? 'strict-loopback-only'
+      : 'standard-egress-filter',
+  });
+  const tuned = switchFedoraTunedProfile(settings.fedoraSandboxPolicy.defaultTunedProfile);
+  return { nftables, tuned };
+}
+
 async function startServer() {
   const app = express();
   const PORT = resolvePort();
@@ -358,6 +413,10 @@ async function startServer() {
   const { outputDir, uploadsDir } = resolveDataDirs();
   if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
   if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
+
+  // Hydrate persisted Studio Settings & sync Fedora nftables + tuned-adm runtime policies
+  const bootStudioSettings = await loadStudioPhase10SettingsFromDisk();
+  await applyStudioSettingsRuntimeSync(bootStudioSettings);
 
   // Middleware (expose Mcp-Session-Id for remote/browser Streamable HTTP MCP clients)
   app.use(
@@ -534,13 +593,20 @@ async function startServer() {
 
       const result = await convert({ html, url, filePath }, options, 'convert');
       recordPdfLineage(result.fileName, null, url ? 'url-convert' : 'html-convert').catch(() => {});
+      if (getStudioPhase10SettingsSync().fedoraSandboxPolicy.autoBtrfsReflinkSnapshots) {
+        manageFedoraBtrfsReflinkScratch({ action: 'snapshot', fileName: result.fileName }).catch(() => {});
+      }
       if (webhookUrl) {
         dispatchSignedWebhook(webhookUrl, 'convert.completed', { fileName: result.fileName, result }).catch(() => {});
       }
       res.json(result);
     } catch (err: any) {
       console.error('[API] /api/convert error:', err);
-      res.status(500).json({ error: err.message || 'Conversion failed' });
+      const isSsrf = typeof err?.message === 'string' && err.message.startsWith('SSRF Firewall Blocked');
+      res.status(isSsrf ? 403 : 500).json({
+        error: err.message || 'Conversion failed',
+        ...(isSsrf ? { code: 'DROPPED_SSRF' } : {}),
+      });
     }
   });
 
@@ -554,13 +620,20 @@ async function startServer() {
 
       const result = await convert({ html, url, filePath }, options, 'print');
       recordPdfLineage(result.fileName, null, 'print-pdf').catch(() => {});
+      if (getStudioPhase10SettingsSync().fedoraSandboxPolicy.autoBtrfsReflinkSnapshots) {
+        manageFedoraBtrfsReflinkScratch({ action: 'snapshot', fileName: result.fileName }).catch(() => {});
+      }
       if (webhookUrl) {
         dispatchSignedWebhook(webhookUrl, 'print.completed', { fileName: result.fileName, result }).catch(() => {});
       }
       res.json(result);
     } catch (err: any) {
       console.error('[API] /api/print-pdf error:', err);
-      res.status(500).json({ error: err.message || 'Print to PDF failed' });
+      const isSsrf = typeof err?.message === 'string' && err.message.startsWith('SSRF Firewall Blocked');
+      res.status(isSsrf ? 403 : 500).json({
+        error: err.message || 'Print to PDF failed',
+        ...(isSsrf ? { code: 'DROPPED_SSRF' } : {}),
+      });
     }
   });
 
@@ -583,7 +656,11 @@ async function startServer() {
       res.json(result);
     } catch (err: any) {
       console.error('[API] /api/preview error:', err);
-      res.status(500).json({ error: err.message || 'Preview failed' });
+      const isSsrf = typeof err?.message === 'string' && err.message.startsWith('SSRF Firewall Blocked');
+      res.status(isSsrf ? 403 : 500).json({
+        error: err.message || 'Preview failed',
+        ...(isSsrf ? { code: 'DROPPED_SSRF' } : {}),
+      });
     }
   });
 
@@ -1377,6 +1454,7 @@ async function startServer() {
       ]);
       res.json({
         settings,
+        studioAgentPolicy: getStudioPhase10SettingsSync().agentGovernancePolicy,
         keys,
         activity,
         availableScopes: ALL_AGENT_SCOPES,
@@ -1762,7 +1840,8 @@ async function startServer() {
 
   app.get('/api/storage-quota', async (req: Request, res: Response) => {
     try {
-      const quotaMb = Number(req.query.quotaMb) || 250;
+      const configuredQuota = getStudioPhase10SettingsSync().fedoraSandboxPolicy.outputRetentionQuotaMb;
+      const quotaMb = Number(req.query.quotaMb) || configuredQuota || 250;
       res.json(await getStorageUsageReport(quotaMb));
     } catch (err: any) {
       res.status(500).json({ error: err?.message || 'Failed to compute storage quota' });
@@ -1813,6 +1892,137 @@ async function startServer() {
       res.json(out);
     } catch (err: any) {
       res.status(500).json({ error: err?.message || 'Certificate verification failed' });
+    }
+  });
+
+  // Phase 10 Task A1: X.509 Digital Signature & Certificate Inspector
+  app.post('/api/pdf-x509-sign', async (req: Request, res: Response) => {
+    try {
+      const out = await runX509PdfAction(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'X.509 signing failed' });
+    }
+  });
+
+  app.post('/api/pdf-x509-inspect', async (req: Request, res: Response) => {
+    try {
+      const { fileName } = req.body || {};
+      if (!fileName) return res.status(400).json({ error: 'fileName is required.' });
+      const out = await inspectX509Pdf(fileName);
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'X.509 inspection failed' });
+    }
+  });
+
+  // Phase 10 Task A2: Contract Clause Library & Risk Matrix
+  app.post('/api/contract-clause-matrix', async (req: Request, res: Response) => {
+    try {
+      const out = await compileContractClauseMatrixPdf(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Contract clause matrix compilation failed' });
+    }
+  });
+
+  // Phase 10 Task A3: Scientific Formula Sheet Compiler
+  app.post('/api/scientific-formula-sheet', async (req: Request, res: Response) => {
+    try {
+      const out = await compileScientificFormulaSheetPdf(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Scientific formula sheet compilation failed' });
+    }
+  });
+
+  // Phase 10 Task A4: PDF/A-3u E-Filing Hybrid Packager
+  app.post('/api/pdfa3-efiling-package', async (req: Request, res: Response) => {
+    try {
+      const out = await packagePdfA3EFilingHybridPdf(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'PDF/A-3u e-filing packaging failed' });
+    }
+  });
+
+  // Phase 10 Task A5: Multilingual RTL/CJK Bi-Directional Typesetter
+  app.post('/api/multilingual-typeset-pdf', async (req: Request, res: Response) => {
+    try {
+      const out = await typesetMultilingualPdf(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Multilingual typesetting failed' });
+    }
+  });
+
+  // Phase 10 Task A6: Presentation Handout & Speaker Notes Imposition
+  app.post('/api/presentation-handout-pdf', async (req: Request, res: Response) => {
+    try {
+      const out = await imposePresentationHandoutPdf(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Presentation handout imposition failed' });
+    }
+  });
+
+  // Phase 10 Task A7: Geospatial Map Scale & Coordinate Grid Stamping
+  app.post('/api/geospatial-map-grid', async (req: Request, res: Response) => {
+    try {
+      const out = await stampGeospatialMapGridPdf(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Geospatial map grid stamping failed' });
+    }
+  });
+
+  // Phase 10 Task D1: Regex Bulk Document Find-and-Replace Studio
+  app.post('/api/tools/bulk-regex-replace', async (req: Request, res: Response) => {
+    try {
+      const out = await bulkRegexReplaceDocument(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Bulk regex replacement failed' });
+    }
+  });
+
+  // Phase 10 Task D2: PDF Table-to-CSV/JSON Structured Data Extractor
+  app.post('/api/tools/extract-pdf-tables', async (req: Request, res: Response) => {
+    try {
+      const out = await extractPdfTablesStructured(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'PDF table extraction failed' });
+    }
+  });
+
+  // Phase 10 Task D3: WCAG 2.2 AA & PDF/UA-2 Accessibility Tag Remediator
+  app.post('/api/tools/remediate-accessibility', async (req: Request, res: Response) => {
+    try {
+      const out = await remediateDocumentAccessibilityTags(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Accessibility remediation failed' });
+    }
+  });
+
+  // Phase 10 Task D4: Print Color-Space & ICC Profile Gamut Warning Analyzer
+  app.post('/api/tools/analyze-icc-gamut', async (req: Request, res: Response) => {
+    try {
+      const out = await analyzeIccGamutWarnings(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'ICC gamut analysis failed' });
+    }
+  });
+
+  // Phase 10 Task D5: Document Cryptographic Hash & Merkle-Tree Page Verifier
+  app.post('/api/tools/pdf-merkle-tree', async (req: Request, res: Response) => {
+    try {
+      const out = await verifyPdfMerklePageTree(req.body || {});
+      res.json(out);
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'PDF Merkle tree verification failed' });
     }
   });
 
@@ -2906,7 +3116,7 @@ async function startServer() {
     }
   });
 
-  // Category B: 11 Fedora Linux Subsystems
+  // Category B: 12 Fedora Linux Subsystems
   app.get('/api/fedora/systemd-scopes', (_req: Request, res: Response) => {
     res.json(getFedoraSystemdScopesState());
   });
@@ -3023,6 +3233,95 @@ async function startServer() {
     }
   });
 
+  app.get('/api/fedora/resolved-dns', async (_req: Request, res: Response) => {
+    res.json(await inspectFedoraResolvedDns());
+  });
+
+  app.post('/api/fedora/resolved-dns', async (req: Request, res: Response) => {
+    try {
+      res.json(await configureFedoraResolvedDns(req.body || {}));
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'Resolved-DNS configuration failed' });
+    }
+  });
+
+  app.get('/api/fedora/podman-quadlet', async (_req: Request, res: Response) => {
+    res.json(await getFedoraPodmanQuadletState());
+  });
+
+  app.post('/api/fedora/podman-quadlet', async (req: Request, res: Response) => {
+    try {
+      res.json(await generateFedoraPodmanQuadlet(req.body || {}));
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'Podman Quadlet generation failed' });
+    }
+  });
+
+  app.get('/api/fedora/tpm2-attestation', async (_req: Request, res: Response) => {
+    res.json(await inspectFedoraTpm2Attestation());
+  });
+
+  app.post('/api/fedora/tpm2-attestation/quote', async (req: Request, res: Response) => {
+    try {
+      res.json(await generateFedoraTpm2Quote(req.body?.nonce));
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'TPM2 quote generation failed' });
+    }
+  });
+
+  app.get('/api/fedora/chrony-nts', async (_req: Request, res: Response) => {
+    res.json(await inspectFedoraChronyNts());
+  });
+
+  app.post('/api/fedora/chrony-nts/sync', async (req: Request, res: Response) => {
+    try {
+      res.json(await syncFedoraChronyNts(req.body || {}));
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'Chrony NTS sync failed' });
+    }
+  });
+
+  app.get('/api/fedora/nftables-sandbox', (_req: Request, res: Response) => {
+    res.json(getFedoraNftablesState());
+  });
+
+  app.post('/api/fedora/nftables-sandbox', async (req: Request, res: Response) => {
+    try {
+      if (typeof req.body?.testUrl === 'string' && req.body.profile === undefined) {
+        const probe = evaluateUrlAgainstNftables(req.body.testUrl);
+        res.json({ ...getFedoraNftablesState(), testVerdict: probe.verdict, testReason: probe.reason });
+        return;
+      }
+      res.json(await configureFedoraNftablesSandbox(req.body || {}));
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'nftables sandbox configuration failed' });
+    }
+  });
+
+  app.get('/api/fedora/ebpf-profiler', (_req: Request, res: Response) => {
+    res.json(getFedoraEbpfProfileState());
+  });
+
+  app.post('/api/fedora/ebpf-profiler/run', async (req: Request, res: Response) => {
+    try {
+      res.json(profileFedoraEbpfRender(req.body || {}));
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'eBPF render profiling failed' });
+    }
+  });
+
+  app.get('/api/fedora/journald-audit', (_req: Request, res: Response) => {
+    res.json(getFedoraJournaldAuditState());
+  });
+
+  app.post('/api/fedora/journald-audit', async (req: Request, res: Response) => {
+    try {
+      res.json(manageFedoraJournaldAudit(req.body || {}));
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'journald audit management failed' });
+    }
+  });
+
   // Category C: 9 AI Agent Optimizations
   app.post('/api/agent-dry-run', async (req: Request, res: Response) => {
     try {
@@ -3075,14 +3374,81 @@ async function startServer() {
 
   app.post('/api/agent-compress-context', (req: Request, res: Response) => {
     try {
+      const defaultBudget = getStudioPhase10SettingsSync().agentGovernancePolicy.defaultTokenBudgetCap;
       res.json(compressHtmlAstForAgent({
         html: String(req.body?.html || ''),
         mode: req.body?.mode,
-        maxTokensBudget: req.body?.maxTokensBudget,
+        maxTokensBudget: req.body?.maxTokensBudget ?? defaultBudget,
         preserveVariables: req.body?.preserveVariables,
       }));
     } catch (err: any) {
       res.status(400).json({ error: err?.message || 'AST compression failed' });
+    }
+  });
+
+  // Phase 10 Task E4: Studio Settings Persistence & Runtime Sync API
+  app.get('/api/studio-settings', async (_req: Request, res: Response) => {
+    try {
+      const settings = await loadStudioPhase10SettingsFromDisk();
+      const quota = await getStorageUsageReport(settings.fedoraSandboxPolicy.outputRetentionQuotaMb);
+      res.json({
+        settings,
+        nftables: getFedoraNftablesState(),
+        tuned: getFedoraTunedProfile(),
+        storageQuota: quota,
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Failed to load studio settings' });
+    }
+  });
+
+  app.post('/api/studio-settings', async (req: Request, res: Response) => {
+    try {
+      const body = req.body || {};
+      const settings = body.reset === true
+        ? await resetStudioPhase10SettingsOnDisk()
+        : await saveStudioPhase10SettingsToDisk(body.settings ?? body);
+      const { nftables, tuned } = await applyStudioSettingsRuntimeSync(settings);
+      const storageQuota = await getStorageUsageReport(settings.fedoraSandboxPolicy.outputRetentionQuotaMb);
+      res.json({
+        settings,
+        nftables,
+        tuned,
+        storageQuota,
+      });
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'Failed to save studio settings' });
+    }
+  });
+
+  app.post('/api/studio-settings/reset', async (_req: Request, res: Response) => {
+    try {
+      const settings = await resetStudioPhase10SettingsOnDisk();
+      const { nftables, tuned } = await applyStudioSettingsRuntimeSync(settings);
+      const storageQuota = await getStorageUsageReport(settings.fedoraSandboxPolicy.outputRetentionQuotaMb);
+      res.json({
+        settings,
+        nftables,
+        tuned,
+        storageQuota,
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Failed to reset studio settings' });
+    }
+  });
+
+  app.post('/api/agent-compute-footprint', (req: Request, res: Response) => {
+    try {
+      res.json(estimateAgentComputeFootprint({
+        toolNames: req.body?.toolNames,
+        pageCount: req.body?.pageCount,
+        inputTokens: req.body?.inputTokens,
+        outputTokens: req.body?.outputTokens,
+        regionGridIntensityGCo2PerKwh: req.body?.regionGridIntensityGCo2PerKwh ?? req.body?.regionGridIntensity,
+        enableGreenOptimizations: req.body?.enableGreenOptimizations ?? req.body?.enableGreenOpt,
+      }));
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'Compute footprint estimation failed' });
     }
   });
 
@@ -3135,6 +3501,88 @@ async function startServer() {
       res.json(await executeAgentRegisteredMacro(String(req.body?.macroName || ''), req.body?.variables || {}));
     } catch (err: any) {
       res.status(400).json({ error: err?.message || 'Macro execution failed' });
+    }
+  });
+
+  app.post('/api/agent-grammar-enforce', async (req: Request, res: Response) => {
+    try {
+      res.json(await enforceAgentJsonGrammar({
+        rawInput: req.body?.rawInput ?? req.body?.raw ?? '',
+        targetToolName: req.body?.targetToolName,
+        customSchema: req.body?.customSchema,
+        fillDefaults: req.body?.fillDefaults,
+      }));
+    } catch (err: any) {
+      res.status(200).json({
+        valid: false,
+        repairedJson: {},
+        repairsApplied: [`Grammar enforcement failed: ${err?.message || 'unknown error'}`],
+        missingFieldsFilled: [],
+        typeCoercionsCount: 0,
+        targetToolName: req.body?.targetToolName || null,
+        schemaHash: 'none',
+      });
+    }
+  });
+
+  app.post('/api/agent-vision-critique', async (req: Request, res: Response) => {
+    try {
+      res.json(await critiquePdfPageLayoutVision({
+        fileName: req.body?.fileName,
+        html: req.body?.html,
+        pageNumber: req.body?.pageNumber,
+        targetDensity: req.body?.targetDensity,
+      }));
+    } catch (err: any) {
+      const msg = err?.message || 'Vision layout critique failed';
+      const status = /was not found/i.test(msg) ? 404 : 400;
+      res.status(status).json({ error: msg });
+    }
+  });
+
+  app.get('/api/agent-style-memory', (_req: Request, res: Response) => {
+    res.json({ memories: getAgentStyleMemories(), totalMemories: getAgentStyleMemories().length });
+  });
+
+  app.post('/api/agent-style-memory', (req: Request, res: Response) => {
+    try {
+      res.json(manageAgentStyleMemory(req.body || { action: 'list' }));
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'Style memory operation failed' });
+    }
+  });
+
+  app.get('/api/agent-sse-progress', (req: Request, res: Response) => {
+    const wantsStream =
+      String((req.query as any)?.stream || '') === '1' ||
+      String(req.headers.accept || '').includes('text/event-stream');
+    if (!wantsStream) {
+      res.json(getAgentSseMultiplexerState());
+      return;
+    }
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+    res.write(`event: snapshot\ndata: ${JSON.stringify(getAgentSseMultiplexerState())}\n\n`);
+    const detach = attachAgentSseClient((event) => {
+      res.write(`id: ${event.eventId}\nevent: agent_progress\ndata: ${JSON.stringify(event)}\n\n`);
+    });
+    const keepAlive = setInterval(() => {
+      res.write(': ping\n\n');
+    }, 15000);
+    req.on('close', () => {
+      clearInterval(keepAlive);
+      detach();
+    });
+  });
+
+  app.post('/api/agent-sse-progress/emit', (req: Request, res: Response) => {
+    try {
+      const stream = emitSimulatedAgentProgressStream(String(req.body?.jobName || 'agent-progress-demo'));
+      res.json({ ok: true, stream, state: getAgentSseMultiplexerState() });
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'SSE progress emit failed' });
     }
   });
 

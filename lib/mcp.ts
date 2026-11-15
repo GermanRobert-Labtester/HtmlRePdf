@@ -96,6 +96,7 @@ import {
   lookupOrStoreSemanticCache,
   getSemanticCacheStats,
   compressHtmlAstForAgent,
+  estimateAgentComputeFootprint,
   getAgentDlqState,
   manageAgentDeadLetterQueue,
   getAgentWfqSchedulerState,
@@ -106,6 +107,12 @@ import {
   getRegisteredAgentMacros,
   registerAgentMacro,
   executeAgentRegisteredMacro,
+  enforceAgentJsonGrammar,
+  critiquePdfPageLayoutVision,
+  manageAgentStyleMemory,
+  getAgentStyleMemories,
+  getAgentSseMultiplexerState,
+  emitSimulatedAgentProgressStream,
 } from './agentGovernance.ts';
 import { convertMarkdownToPdf } from './markdownEngine.ts';
 import {
@@ -186,6 +193,21 @@ import {
   stampCadDimensionOverlayPdf,
 } from './pdfStudioPhase9.ts';
 import {
+  runX509PdfAction,
+  bulkRegexReplaceDocument,
+  extractPdfTablesStructured,
+  remediateDocumentAccessibilityTags,
+  analyzeIccGamutWarnings,
+  verifyPdfMerklePageTree,
+  compileContractClauseMatrixPdf,
+  compileScientificFormulaSheetPdf,
+  packagePdfA3EFilingHybridPdf,
+  typesetMultilingualPdf,
+  imposePresentationHandoutPdf,
+  generateGeospatialMapGridSvg,
+  stampGeospatialMapGridPdf,
+} from './pdfStudioPhase10.ts';
+import {
   ALL_MCP_TOOL_NAMES,
   exportAgentToolSchemas,
   getCanonicalToolCatalog,
@@ -234,6 +256,20 @@ import {
   configureFedoraOomdShield,
   getFedoraCryptoPolicyState,
   enforceFedoraCryptoPolicy,
+  inspectFedoraResolvedDns,
+  configureFedoraResolvedDns,
+  getFedoraPodmanQuadletState,
+  generateFedoraPodmanQuadlet,
+  inspectFedoraTpm2Attestation,
+  generateFedoraTpm2Quote,
+  inspectFedoraChronyNts,
+  syncFedoraChronyNts,
+  getFedoraNftablesState,
+  configureFedoraNftablesSandbox,
+  getFedoraEbpfProfileState,
+  profileFedoraEbpfRender,
+  manageFedoraJournaldAudit,
+  streamFedoraJournaldAudit,
 } from './linux.ts';
 import { getBrowserPoolMetrics, recycleBrowserPool } from './browser.ts';
 
@@ -323,6 +359,44 @@ export async function executeAgentWorkflowChain(
         break;
       case 'sign_certificate_pdf':
         res = await signCertificatePdf(sArgs as any);
+        break;
+      case 'sign_inspect_x509_pdf':
+        res = await runX509PdfAction(sArgs as any);
+        break;
+      case 'compile_contract_clause_matrix_pdf':
+        res = await compileContractClauseMatrixPdf(sArgs as any, sArgs as any);
+        break;
+      case 'compile_scientific_formula_sheet_pdf':
+        res = await compileScientificFormulaSheetPdf(sArgs as any, sArgs as any);
+        break;
+      case 'package_pdfa3_efiling_hybrid_pdf':
+        res = await packagePdfA3EFilingHybridPdf(sArgs as any, sArgs as any);
+        break;
+      case 'typeset_bidirectional_multilingual_pdf':
+        res = await typesetMultilingualPdf(sArgs as any, sArgs as any);
+        break;
+      case 'impose_presentation_speaker_handout_pdf':
+        res = await imposePresentationHandoutPdf(sArgs as any, sArgs as any);
+        break;
+      case 'stamp_geospatial_map_grid_pdf':
+        res = sArgs.fileName || sArgs.stampPdf
+          ? await stampGeospatialMapGridPdf(sArgs as any, sArgs as any)
+          : generateGeospatialMapGridSvg(sArgs as any);
+        break;
+      case 'bulk_regex_replace_document':
+        res = await bulkRegexReplaceDocument(sArgs as any, sArgs as any);
+        break;
+      case 'extract_pdf_tables_structured':
+        res = await extractPdfTablesStructured(sArgs as any);
+        break;
+      case 'remediate_document_accessibility_tags':
+        res = await remediateDocumentAccessibilityTags(sArgs as any);
+        break;
+      case 'analyze_icc_gamut_warnings':
+        res = await analyzeIccGamutWarnings(sArgs as any);
+        break;
+      case 'verify_pdf_merkle_page_tree':
+        res = await verifyPdfMerklePageTree(sArgs as any);
         break;
       case 'verify_certificate_pdf':
         res = await verifyCertificatePdf(sArgs.fileName);
@@ -440,6 +514,20 @@ export async function executeAgentWorkflowChain(
         break;
       case 'summarize_pdf_for_llm':
         res = await summarizePdfForLlmContext(sArgs as any);
+        break;
+      case 'critique_pdf_page_layout_vision':
+        res = await critiquePdfPageLayoutVision(sArgs as any);
+        break;
+      case 'manage_agent_style_memory':
+        res = manageAgentStyleMemory(sArgs as any);
+        break;
+      case 'subscribe_agent_sse_progress':
+        res = (sArgs as any)?.action === 'emit_test_stream'
+          ? emitSimulatedAgentProgressStream(String((sArgs as any)?.jobName || 'agent-progress-demo'))
+          : getAgentSseMultiplexerState();
+        break;
+      case 'estimate_agent_compute_footprint':
+        res = estimateAgentComputeFootprint(sArgs as any);
         break;
       case 'patch_and_render_document':
         res = await applyAgentDocumentDeltaPatch(sArgs as any);
@@ -744,6 +832,57 @@ async function dispatchBatchSubTool(tool: string, a: Record<string, any>): Promi
         return { result: r, outputFile: r.fileName };
       }
       return { result: generateCadDimensionOverlaySvg(a as any) };
+    }
+    case 'sign_inspect_x509_pdf': {
+      const r = await runX509PdfAction(a as any);
+      return { result: r, outputFile: r.fileName };
+    }
+    case 'compile_contract_clause_matrix_pdf': {
+      const r = await compileContractClauseMatrixPdf(a as any, a as any);
+      return { result: r, outputFile: r.fileName || undefined };
+    }
+    case 'compile_scientific_formula_sheet_pdf': {
+      const r = await compileScientificFormulaSheetPdf(a as any, a as any);
+      return { result: r, outputFile: r.fileName || undefined };
+    }
+    case 'package_pdfa3_efiling_hybrid_pdf': {
+      const r = await packagePdfA3EFilingHybridPdf(a as any, a as any);
+      return { result: r, outputFile: r.fileName || undefined };
+    }
+    case 'typeset_bidirectional_multilingual_pdf': {
+      const r = await typesetMultilingualPdf(a as any, a as any);
+      return { result: r, outputFile: r.fileName || undefined };
+    }
+    case 'impose_presentation_speaker_handout_pdf': {
+      const r = await imposePresentationHandoutPdf(a as any, a as any);
+      return { result: r, outputFile: r.fileName || undefined };
+    }
+    case 'stamp_geospatial_map_grid_pdf': {
+      if (a.fileName || a.stampPdf) {
+        const r = await stampGeospatialMapGridPdf(a as any, a as any);
+        return { result: r, outputFile: r.fileName || undefined };
+      }
+      return { result: generateGeospatialMapGridSvg(a as any) };
+    }
+    case 'bulk_regex_replace_document': {
+      const r = await bulkRegexReplaceDocument(a as any, a as any);
+      return { result: r, outputFile: r.fileName || undefined };
+    }
+    case 'extract_pdf_tables_structured': {
+      const r = await extractPdfTablesStructured(a as any);
+      return { result: r, outputFile: undefined };
+    }
+    case 'remediate_document_accessibility_tags': {
+      const r = await remediateDocumentAccessibilityTags(a as any);
+      return { result: r, outputFile: r.fileName || undefined };
+    }
+    case 'analyze_icc_gamut_warnings': {
+      const r = await analyzeIccGamutWarnings(a as any);
+      return { result: r, outputFile: undefined };
+    }
+    case 'verify_pdf_merkle_page_tree': {
+      const r = await verifyPdfMerklePageTree(a as any);
+      return { result: r, outputFile: undefined };
     }
     default: {
       const chainRes = await executeAgentWorkflowChain([{ tool, args: a }]);
@@ -2058,6 +2197,223 @@ export function createMcpServer(authCtx: McpAuthContext = {}): Server {
             },
           },
           {
+            name: 'sign_inspect_x509_pdf',
+            description: 'Sign a PDF with a deterministic X.509 certificate seal (visual stamp + /SigFlags digest dictionary) or inspect/verify an existing signature for tampering.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                fileName: { type: 'string' },
+                action: { type: 'string', enum: ['sign', 'inspect', 'verify'], default: 'sign' },
+                signerName: { type: 'string' },
+                signerEmail: { type: 'string' },
+                organization: { type: 'string' },
+                keyAlgorithm: { type: 'string', enum: ['RSA-2048', 'ECDSA-P256'], default: 'RSA-2048' },
+                reason: { type: 'string' },
+                location: { type: 'string' },
+                contactInfo: { type: 'string' },
+                pageNumber: { type: 'integer' },
+                widgetBounds: { type: 'object' },
+                outputFileName: { type: 'string' },
+                dryRun: { type: 'boolean', default: false },
+              },
+              required: ['fileName'],
+            },
+          },
+          {
+            name: 'compile_contract_clause_matrix_pdf',
+            description: 'Compile a modular commercial contract with posture-aware risk scoring and an Executive Risk Matrix cover into a print-ready PDF.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                contractTitle: { type: 'string' },
+                partyA: { type: 'string' },
+                partyB: { type: 'string' },
+                effectiveDate: { type: 'string' },
+                governingJurisdiction: { type: 'string' },
+                selectedClauses: { type: 'array', items: { type: 'object' } },
+                includeRiskMatrixCover: { type: 'boolean', default: true },
+                outputFileName: { type: 'string' },
+                previewOnly: { type: 'boolean', default: false },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
+            name: 'compile_scientific_formula_sheet_pdf',
+            description: 'Compile a multi-column STEM formula sheet (curated equations, CODATA constants table, parametric SVG plot) into a print-ready PDF.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                sheetTitle: { type: 'string' },
+                courseCode: { type: 'string' },
+                author: { type: 'string' },
+                columns: { type: 'integer', enum: [2, 3], default: 2 },
+                domains: { type: 'array', items: { type: 'object' } },
+                customFormulas: { type: 'array', items: { type: 'object' } },
+                plotType: { type: 'string', enum: ['gaussian-distribution', 'damped-oscillator', 'fourier-square-wave', 'vector-field-grid'], default: 'gaussian-distribution' },
+                includeConstantsTable: { type: 'boolean', default: true },
+                outputFileName: { type: 'string' },
+                previewOnly: { type: 'boolean', default: false },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
+            name: 'package_pdfa3_efiling_hybrid_pdf',
+            description: 'Package a PDF/A-3u hybrid archive embedding UBL 2.1 XML and JSON e-filing payloads as associated file streams with XMP conformance metadata.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                fileName: { type: 'string' },
+                documentType: { type: 'string', enum: ['tax-efiling', 'ubl-invoice', 'regulatory-filing', 'customs-manifest'], default: 'ubl-invoice' },
+                issuerName: { type: 'string' },
+                issuerTaxId: { type: 'string' },
+                recipientName: { type: 'string' },
+                filingReference: { type: 'string' },
+                lineItems: { type: 'array', items: { type: 'object' } },
+                currency: { type: 'string' },
+                customJsonPayload: { type: 'object' },
+                outputFileName: { type: 'string' },
+                previewOnly: { type: 'boolean', default: false },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
+            name: 'typeset_bidirectional_multilingual_pdf',
+            description: 'Typeset mixed LTR/RTL (Arabic/Hebrew) and CJK paragraphs with bidi isolation, ruby furigana annotations, parallel bilingual columns, and vertical-rl writing mode into a print-ready PDF.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                title: { type: 'string' },
+                primaryScript: { type: 'string', enum: ['mixed-bidi', 'arabic-rtl', 'hebrew-rtl', 'japanese-cjk', 'simplified-chinese'], default: 'mixed-bidi' },
+                writingMode: { type: 'string', enum: ['horizontal-tb', 'vertical-rl'], default: 'horizontal-tb' },
+                blocks: { type: 'array', items: { type: 'object' } },
+                enableRubyAnnotations: { type: 'boolean', default: true },
+                parallelColumns: { type: 'boolean', default: false },
+                outputFileName: { type: 'string' },
+                previewOnly: { type: 'boolean', default: false },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
+            name: 'impose_presentation_speaker_handout_pdf',
+            description: 'Impose a slide deck with speaker notes into 3-up ruled audience notes, 2-up speaker script, or 4-up compact grid handout sheets.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                html: { type: 'string' },
+                slidesText: { type: 'string' },
+                deckTitle: { type: 'string' },
+                presenterName: { type: 'string' },
+                layoutMode: { type: 'string', enum: ['3-up-ruled-notes', '2-up-speaker-script', '4-up-compact-grid'], default: '3-up-ruled-notes' },
+                noteLinesCount: { type: 'number', default: 8 },
+                includeActionCheckboxes: { type: 'boolean', default: true },
+                outputFileName: { type: 'string' },
+                previewOnly: { type: 'boolean', default: false },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
+            name: 'stamp_geospatial_map_grid_pdf',
+            description: 'Generate a cartographic UTM/Lat-Lon graticule sheet with north arrow and graphic scale bar, optionally stamping it onto an existing site-plan PDF.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                fileName: { type: 'string' },
+                datum: { type: 'string', enum: ['WGS84', 'NAD83', 'ETRS89', 'OSGB36'], default: 'WGS84' },
+                projection: { type: 'string', enum: ['UTM-Zone-30N', 'Web-Mercator-EPSG3857', 'Geographic-LatLon'], default: 'Geographic-LatLon' },
+                scaleRatio: { type: 'string', enum: ['1:500', '1:1000', '1:2500', '1:10000', '1:50000'], default: '1:1000' },
+                originLat: { type: 'number' },
+                originLon: { type: 'number' },
+                magneticDeclinationDeg: { type: 'number', default: 0 },
+                gridSpacingMm: { type: 'number', default: 20 },
+                siteTitle: { type: 'string' },
+                outputFileName: { type: 'string' },
+                stampPdf: { type: 'boolean', default: true },
+                previewOnly: { type: 'boolean', default: false },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
+            name: 'bulk_regex_replace_document',
+            description: 'Execute ordered multi-rule regex find-and-replace across an HTML document with capture-group substitution, per-rule match counts, before/after snippets, and optional PDF compilation.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                content: { type: 'string' },
+                rules: { type: 'array', items: { type: 'object' } },
+                preset: { type: 'string', enum: ['redact-emails-phones', 'normalize-dates-iso', 'upgrade-legacy-tags', 'custom'], default: 'custom' },
+                renderPdf: { type: 'boolean', default: false },
+                outputFileName: { type: 'string' },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
+            name: 'extract_pdf_tables_structured',
+            description: 'Extract structured tables from HTML markup or PDF page text into JSON records, RFC-4180 CSV, Markdown tables, and numeric column statistics (sum/avg/min/max).',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                fileName: { type: 'string' },
+                html: { type: 'string' },
+                outputFormat: { type: 'string', enum: ['all', 'json', 'csv', 'markdown'], default: 'all' },
+                detectNumericStats: { type: 'boolean', default: true },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
+            name: 'remediate_document_accessibility_tags',
+            description: 'Auto-remediate HTML for WCAG 2.2 AA & PDF/UA-2: infer img alt text, inject svg ARIA roles, convert headerless table rows to th scope=col, normalize heading hierarchy, ensure html lang + title, with before/after scores and optional tagged PDF compile.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                html: { type: 'string' },
+                defaultLanguage: { type: 'string', enum: ['en', 'de', 'fr', 'ja', 'ar'], default: 'en' },
+                documentTitle: { type: 'string' },
+                autoFixHeadingHierarchy: { type: 'boolean', default: true },
+                autoTagTables: { type: 'boolean', default: true },
+                renderPdf: { type: 'boolean', default: false },
+                outputFileName: { type: 'string' },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
+            name: 'analyze_icc_gamut_warnings',
+            description: 'Analyze document sRGB colors against a press ICC profile: RGB-to-CMYK with profile ink curves, round-trip Delta-E gamut shift, TAC overflow flags, press-safe hex replacements, and remediated HTML/CSS.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                html: { type: 'string' },
+                css: { type: 'string' },
+                iccProfile: { type: 'string', enum: ['FOGRA39-Coated', 'SWOP-v2-Coated', 'GRACoL-2013', 'FOGRA29-Uncoated'], default: 'FOGRA39-Coated' },
+                maxTacPercent: { type: 'number', default: 300 },
+                autoReplaceOutOfGamut: { type: 'boolean', default: true },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
+            name: 'verify_pdf_merkle_page_tree',
+            description: 'Build a per-page SHA-256 Merkle tree for a PDF (or HTML sections): leaf hashes, binary tree levels, master root hex, and single-page sibling inclusion proofs verified without exposing other pages.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                fileName: { type: 'string' },
+                html: { type: 'string' },
+                verifyPageNumber: { type: 'number', default: 1 },
+                pageNumber: { type: 'number' },
+                dryRun: { type: 'boolean', default: false },
+              },
+            },
+          },
+          {
             name: 'run_linux_pdf_accelerator',
             description: 'Accelerate PDF linearization, fast text extraction, or inspection using native Linux poppler-utils/qpdf/gs binaries with transparent JS fallback.',
             inputSchema: {
@@ -2230,6 +2586,10 @@ export function createMcpServer(authCtx: McpAuthContext = {}): Server {
             'configure_agent_circuit_breaker',
             'stream_pdf_pages_ndjson',
             'get_agent_telemetry_leaderboard',
+            'enforce_agent_json_grammar',
+            'critique_pdf_page_layout_vision',
+            'manage_agent_style_memory',
+            'subscribe_agent_sse_progress',
             'generate_blueprint_grid',
             'generate_advanced_svg_chart',
             'generate_branded_verification_badge',
@@ -2773,6 +3133,69 @@ export function createMcpServer(authCtx: McpAuthContext = {}): Server {
         return logSuccess(res, a.fileName);
       }
 
+      if (name === 'sign_inspect_x509_pdf') {
+        const res = await runX509PdfAction(a);
+        return logSuccess(res, res.fileName);
+      }
+
+      if (name === 'compile_contract_clause_matrix_pdf') {
+        const res = await compileContractClauseMatrixPdf(a, a);
+        return logSuccess(res, res.fileName || undefined);
+      }
+
+      if (name === 'compile_scientific_formula_sheet_pdf') {
+        const res = await compileScientificFormulaSheetPdf(a, a);
+        return logSuccess(res, res.fileName || undefined);
+      }
+
+      if (name === 'package_pdfa3_efiling_hybrid_pdf') {
+        const res = await packagePdfA3EFilingHybridPdf(a, a);
+        return logSuccess(res, res.fileName || undefined);
+      }
+
+      if (name === 'typeset_bidirectional_multilingual_pdf') {
+        const res = await typesetMultilingualPdf(a, a);
+        return logSuccess(res, res.fileName || undefined);
+      }
+
+      if (name === 'impose_presentation_speaker_handout_pdf') {
+        const res = await imposePresentationHandoutPdf(a, a);
+        return logSuccess(res, res.fileName || undefined);
+      }
+
+      if (name === 'stamp_geospatial_map_grid_pdf') {
+        if (a.fileName || a.stampPdf) {
+          const res = await stampGeospatialMapGridPdf(a, a);
+          return logSuccess(res, res.fileName || undefined);
+        }
+        return logSuccess(generateGeospatialMapGridSvg(a));
+      }
+
+      if (name === 'bulk_regex_replace_document') {
+        const res = await bulkRegexReplaceDocument(a, a);
+        return logSuccess(res, res.fileName || undefined);
+      }
+
+      if (name === 'extract_pdf_tables_structured') {
+        const res = await extractPdfTablesStructured(a);
+        return logSuccess(res, undefined);
+      }
+
+      if (name === 'remediate_document_accessibility_tags') {
+        const res = await remediateDocumentAccessibilityTags(a, a);
+        return logSuccess(res, res.fileName || undefined);
+      }
+
+      if (name === 'analyze_icc_gamut_warnings') {
+        const res = await analyzeIccGamutWarnings(a);
+        return logSuccess(res, undefined);
+      }
+
+      if (name === 'verify_pdf_merkle_page_tree') {
+        const res = await verifyPdfMerklePageTree(a);
+        return logSuccess(res, undefined);
+      }
+
       if (name === 'remediate_accessibility_pdf') {
         if (a.action === 'inspect') {
           const res = await inspectAccessibilityPdf(a.fileName);
@@ -3136,7 +3559,7 @@ export function createMcpServer(authCtx: McpAuthContext = {}): Server {
         return logSuccess(res, res.fileName);
       }
 
-      // Category B: 11 Fedora Linux Optimizations
+      // Category B: 12 Fedora Linux Optimizations
       if (name === 'run_fedora_transient_cgroup_scope') {
         const res = a.action === 'state' ? getFedoraSystemdScopesState() : await executeInFedoraTransientScope(a);
         return logSuccess(res);
@@ -3192,6 +3615,72 @@ export function createMcpServer(authCtx: McpAuthContext = {}): Server {
         return logSuccess(res);
       }
 
+      if (name === 'inspect_fedora_resolved_dns') {
+        if (a.action === 'flush_cache') {
+          const res = await configureFedoraResolvedDns({ flushCache: true });
+          return logSuccess(res);
+        }
+        if (a.action === 'toggle_offline_pinning') {
+          const res = await configureFedoraResolvedDns({
+            offlineAssetPinning: typeof a.offlineAssetPinning === 'boolean' ? a.offlineAssetPinning : true,
+          });
+          return logSuccess(res);
+        }
+        const res =
+          a.action === 'status' || !a.action
+            ? await inspectFedoraResolvedDns()
+            : await configureFedoraResolvedDns(a);
+        return logSuccess(res);
+      }
+
+      if (name === 'manage_fedora_podman_quadlet') {
+        const res =
+          a.action === 'status' || !a.action
+            ? await getFedoraPodmanQuadletState()
+            : await generateFedoraPodmanQuadlet(a);
+        return logSuccess(res);
+      }
+
+      if (name === 'inspect_fedora_tpm2_attestation') {
+        const res =
+          a.action === 'quote'
+            ? await generateFedoraTpm2Quote(typeof a.nonce === 'string' ? a.nonce : undefined)
+            : await inspectFedoraTpm2Attestation();
+        return logSuccess(res);
+      }
+
+      if (name === 'inspect_fedora_chrony_nts') {
+        const res =
+          a.action === 'makestep' || a.upstreamPool
+            ? await syncFedoraChronyNts(a)
+            : await inspectFedoraChronyNts();
+        return logSuccess(res);
+      }
+
+      if (name === 'manage_fedora_nftables_sandbox') {
+        const res =
+          a.action === 'status' || (!a.action && !a.profile && !a.testUrl)
+            ? await getFedoraNftablesState()
+            : await configureFedoraNftablesSandbox(a);
+        return logSuccess(res);
+      }
+
+      if (name === 'profile_fedora_ebpf_render') {
+        const res =
+          a.action === 'status' || (!a.action && !a.sampleComplexity)
+            ? getFedoraEbpfProfileState()
+            : profileFedoraEbpfRender(a);
+        return logSuccess(res);
+      }
+
+      if (name === 'stream_fedora_journald_audit') {
+        const res =
+          a.action === 'stream' || (!a.action && !a.minPriority && !a.limit && !a.rotationCycle && !a.compressAlgo)
+            ? streamFedoraJournaldAudit(a)
+            : manageFedoraJournaldAudit(a);
+        return logSuccess(res);
+      }
+
       // Category C: 9 AI Agent Optimizations
       if (name === 'dry_run_agent_tool_sandbox') {
         const res = await runAgentToolDryRunSandbox({
@@ -3235,6 +3724,18 @@ export function createMcpServer(authCtx: McpAuthContext = {}): Server {
         return logSuccess(res);
       }
 
+      if (name === 'estimate_agent_compute_footprint') {
+        const res = estimateAgentComputeFootprint({
+          toolNames: a.toolNames,
+          pageCount: a.pageCount,
+          inputTokens: a.inputTokens,
+          outputTokens: a.outputTokens,
+          regionGridIntensityGCo2PerKwh: a.regionGridIntensityGCo2PerKwh ?? a.regionGridIntensity,
+          enableGreenOptimizations: a.enableGreenOptimizations ?? a.enableGreenOpt,
+        });
+        return logSuccess(res);
+      }
+
       if (name === 'manage_agent_dead_letter_queue') {
         const res = await manageAgentDeadLetterQueue(a);
         return logSuccess(res);
@@ -3263,6 +3764,59 @@ export function createMcpServer(authCtx: McpAuthContext = {}): Server {
           return logSuccess({ macros: getRegisteredAgentMacros() });
         }
         const res = await executeAgentRegisteredMacro(String(a.macroName || ''), a.variables || {});
+        return logSuccess(res);
+      }
+
+      if (name === 'enforce_agent_json_grammar') {
+        const res = await enforceAgentJsonGrammar({
+          rawInput: typeof a.rawInput === 'string' || (a.rawInput !== null && typeof a.rawInput === 'object') ? a.rawInput : (a.text ?? a.json ?? ''),
+          targetToolName: a.targetToolName,
+          customSchema: a.customSchema,
+          fillDefaults: a.fillDefaults,
+        });
+        return logSuccess(res);
+      }
+
+      if (name === 'critique_pdf_page_layout_vision') {
+        const res = await critiquePdfPageLayoutVision({
+          fileName: a.fileName,
+          html: a.html,
+          pageNumber: a.pageNumber,
+          targetDensity: a.targetDensity,
+        });
+        return logSuccess(res);
+      }
+
+      if (name === 'subscribe_agent_sse_progress') {
+        if (a.action === 'emit_test_stream') {
+          return logSuccess({
+            ok: true,
+            action: a.action,
+            stream: emitSimulatedAgentProgressStream(String(a.jobName || 'agent-progress-demo')),
+          });
+        }
+        return logSuccess({ ok: true, action: 'snapshot', ...getAgentSseMultiplexerState() });
+      }
+
+      if (name === 'manage_agent_style_memory') {
+        if (a.action === 'list') {
+          return logSuccess({ memories: getAgentStyleMemories() });
+        }
+        const res = manageAgentStyleMemory({
+          action: a.action || 'recall',
+          query: a.query,
+          memoryId: a.memoryId,
+          profileName: a.profileName,
+          contextTags: a.contextTags,
+          brandPrimaryHex: a.brandPrimaryHex,
+          brandSecondaryHex: a.brandSecondaryHex,
+          fontHeading: a.fontHeading,
+          fontBody: a.fontBody,
+          preferredPageSize: a.preferredPageSize,
+          preferredMarginsMm: a.preferredMarginsMm,
+          boilerplateFooter: a.boilerplateFooter,
+          topK: a.topK,
+        });
         return logSuccess(res);
       }
 

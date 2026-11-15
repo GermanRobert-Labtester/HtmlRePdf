@@ -23,8 +23,21 @@ import { extractText } from 'unpdf';
 import QRCode from 'qrcode';
 import AdmZip from 'adm-zip';
 import { createRenderPage } from './browser.ts';
-import { resolveDataDirs, withShmScratchFile, getCustomFontsCssBundle } from './linux.ts';
+import {
+  resolveDataDirs,
+  withShmScratchFile,
+  getCustomFontsCssBundle,
+  evaluateUrlAgainstNftables,
+  getFedoraNftablesState,
+} from './linux.ts';
 import { hydrateChartsAndBarcodesInHtml } from './chartBarcodeEngine.ts';
+import {
+  getStudioPhase10SettingsSync,
+  type RenderEngineDpi,
+  type RenderWaitStrategy,
+  type RenderFontHinting,
+  type RenderPdfStandard,
+} from './studioSettings.ts';
 
 const requireFromHere = createRequire(import.meta.url);
 
@@ -308,6 +321,10 @@ export interface ConvertOptions {
   waitForSelector?: string;
   delayMs?: number;
   outputFileName?: string;
+  renderDpi?: RenderEngineDpi;
+  waitStrategy?: RenderWaitStrategy;
+  fontHinting?: RenderFontHinting;
+  pdfStandard?: RenderPdfStandard;
 }
 
 export interface ConvertSource {
@@ -361,11 +378,20 @@ if (!existsSync(OUTPUT_DIR)) {
 
 function resolveSourceUrl(rawUrl: string): string {
   const trimmed = rawUrl.trim();
-  if (trimmed.startsWith('/')) {
-    const port = process.env.HTML2PDF_ACTIVE_PORT || '3000';
-    return `http://127.0.0.1:${port}${trimmed}`;
+  const resolved = trimmed.startsWith('/')
+    ? `http://127.0.0.1:${process.env.HTML2PDF_ACTIVE_PORT || '3000'}${trimmed}`
+    : trimmed;
+
+  // B5 -> E4 Studio Settings SSRF Loopback Strict Mode wiring
+  const studioSettings = getStudioPhase10SettingsSync();
+  const activeProfile = studioSettings.fedoraSandboxPolicy.ssrfLoopbackStrictMode
+    ? 'strict-loopback-only'
+    : getFedoraNftablesState().activeProfile;
+  const check = evaluateUrlAgainstNftables(resolved, activeProfile);
+  if (check.verdict === 'DROPPED_SSRF') {
+    throw new Error(`SSRF Firewall Blocked (${check.reason}, profile=${check.profile}): ${resolved}`);
   }
-  return trimmed;
+  return resolved;
 }
 
 /**
@@ -504,17 +530,22 @@ export async function convert(
   mode: 'convert' | 'print' = 'convert'
 ): Promise<ConvertResult> {
   const startTime = Date.now();
+  const studioSettings = getStudioPhase10SettingsSync();
+  const effectiveDpi = options.renderDpi ?? studioSettings.renderEngineProfile.defaultDpi;
+  const effectiveWaitStrategy = options.waitStrategy ?? studioSettings.renderEngineProfile.waitStrategy;
+  const effectiveHinting = options.fontHinting ?? studioSettings.renderEngineProfile.fontHinting;
+  const validatedSourceUrl = source.url ? resolveSourceUrl(source.url) : undefined;
+
   const { page, cleanup } = await createRenderPage({
-    deviceScaleFactor: 2,
+    deviceScaleFactor: effectiveDpi >= 600 ? 4 : effectiveDpi >= 300 ? 2 : 1,
     emulateMedia: mode === 'print' ? 'print' : undefined,
   });
 
   try {
     // 1. Navigate or load content
-    if (source.url) {
-      const targetUrl = resolveSourceUrl(source.url);
-      console.log(`[Converter] Loading URL: ${targetUrl}`);
-      await page.goto(targetUrl, {
+    if (validatedSourceUrl) {
+      console.log(`[Converter] Loading URL: ${validatedSourceUrl}`);
+      await page.goto(validatedSourceUrl, {
         waitUntil: 'domcontentloaded',
         timeout: 30000,
       });
@@ -538,11 +569,15 @@ export async function convert(
       throw new Error('Invalid input: Provide either "html", "filePath", or "url".');
     }
 
-    // 2. Wait for networkidle (with graceful timeout in case of streaming/analytics requests)
-    try {
-      await page.waitForLoadState('networkidle', { timeout: 6000 });
-    } catch {
-      // Network idle timed out, continue anyway as DOM is loaded
+    // 2. Wait according to configured waitStrategy (skip extra networkidle wait if domcontentloaded)
+    if (effectiveWaitStrategy !== 'domcontentloaded') {
+      try {
+        await page.waitForLoadState('networkidle', {
+          timeout: effectiveWaitStrategy === 'networkidle2' ? 2500 : 6000,
+        });
+      } catch {
+        // Network idle timed out, continue anyway as DOM is loaded
+      }
     }
 
     // 3. Wait for all webfonts to finish loading
@@ -553,10 +588,19 @@ export async function convert(
     }
 
     // 4. Inject quality preservation CSS rules (exact color reproduction, vector text, print breaks)
+    const hintingCss =
+      effectiveHinting === 'full-prepress'
+        ? 'text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased;'
+        : effectiveHinting === 'slight'
+        ? 'text-rendering: optimizeLegibility; -webkit-font-smoothing: subpixel-antialiased;'
+        : 'text-rendering: optimizeSpeed;';
     const injectedQualityCss = `
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+      }
+      body {
+        ${hintingCss}
       }
       @page {
         margin: auto;
@@ -1059,6 +1103,7 @@ export async function previewHtml(
   const startTime = Date.now();
   const consoleErrors: string[] = [];
   const consoleLogs: string[] = [];
+  const validatedPreviewUrl = source.url ? resolveSourceUrl(source.url) : undefined;
 
   const { page, cleanup } = await createRenderPage({
     viewport: options.viewport || { width: 1200, height: 800 },
@@ -1079,9 +1124,8 @@ export async function previewHtml(
   });
 
   try {
-    if (source.url) {
-      const targetUrl = resolveSourceUrl(source.url);
-      await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
+    if (validatedPreviewUrl) {
+      await page.goto(validatedPreviewUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
     } else if (source.filePath) {
       const absPath = path.isAbsolute(source.filePath)
         ? source.filePath

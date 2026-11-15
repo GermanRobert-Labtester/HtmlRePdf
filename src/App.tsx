@@ -60,6 +60,7 @@ import {
   Accessibility,
   ShieldCheck,
   Wand2,
+  Zap,
   GitCompare,
   Scissors,
   ArrowUpDown,
@@ -113,6 +114,7 @@ import {
   Columns,
   FolderLock,
   Calculator,
+  Languages,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import mermaid from 'mermaid';
@@ -226,6 +228,10 @@ import {
   Phase9ModalType,
 } from './components/Phase9StudioModals';
 import {
+  Phase10StudioModals,
+  Phase10ModalType,
+} from './components/Phase10StudioModals';
+import {
   StudioDocumentTab,
   SEED_DOCUMENT_TABS,
   createNewDocumentTab,
@@ -247,6 +253,32 @@ import {
   applySelectionTransform,
   PrintSheetProfile,
 } from './lib/phase8WorkspaceHelpers';
+import {
+  buildDocumentMinimapModel,
+  clampMinimapRatio,
+  minimapClientYToRatio,
+  minimapRatioToLineNumber,
+  MinimapBlockItem,
+  DocumentMinimapModel,
+  QUICK_INSERT_CATALOG,
+  filterQuickInsertCatalog,
+  resolveQuickInsertText,
+  QuickInsertSnippetItem,
+  QuickInsertTriggerFilter,
+  StudioPhase10Settings,
+  DEFAULT_STUDIO_PHASE10_SETTINGS,
+  loadStudioPhase10Settings,
+  saveStudioPhase10Settings,
+  resetStudioPhase10Settings,
+  RenderEngineDpi,
+  RenderWaitStrategy,
+  RenderFontHinting,
+  RenderPdfStandard,
+  AgentAutoCoercionLevel,
+  AgentTokenBudgetCap,
+  FedoraRetentionQuotaMb,
+  FedoraDefaultTunedProfile,
+} from './lib/phase10WorkspaceHelpers';
 import { hydrateChartsAndBarcodesInHtml } from '../lib/chartBarcodeEngine';
 import type { StudioToolResult } from './components/studioToolsShared';
 import type {
@@ -956,6 +988,10 @@ interface ConversionOptions {
   svgAutoScale?: boolean;
   printCssTheme?: string;
   printImageShader?: PrintImageShaderMode;
+  renderDpi?: RenderEngineDpi;
+  waitStrategy?: RenderWaitStrategy;
+  fontHinting?: RenderFontHinting;
+  pdfStandard?: RenderPdfStandard;
 }
 
 interface PdfPageMetric {
@@ -1291,6 +1327,14 @@ export default function App() {
   const isResizingDividerRef = useRef<boolean>(false);
   const [isZenMode, setIsZenMode] = useState<boolean>(false);
   const [scrollSyncEnabled, setScrollSyncEnabled] = useState<boolean>(true);
+  // Phase 10 Task E1: Synchronized Split-Screen Minimap Navigator
+  const [showMinimapNavigator, setShowMinimapNavigator] = useState<boolean>(true);
+  const [minimapScrollRatio, setMinimapScrollRatio] = useState<number>(0);
+  // Phase 10 Task E2: Floating Quick-Insert Command Bar & Variable Pill Autocomplete
+  const [showQuickInsertBar, setShowQuickInsertBar] = useState<boolean>(false);
+  const [quickInsertQuery, setQuickInsertQuery] = useState<string>('');
+  const [quickInsertCategory, setQuickInsertCategory] = useState<QuickInsertTriggerFilter>('all');
+  const [quickInsertActiveIdx, setQuickInsertActiveIdx] = useState<number>(0);
   const scrollSyncLockRef = useRef<'editor' | 'preview' | null>(null);
   const codeTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [showPageRuler, setShowPageRuler] = useState<boolean>(false);
@@ -1335,6 +1379,8 @@ export default function App() {
 
   // Phase 9 States
   const [phase9Modal, setPhase9Modal] = useState<Phase9ModalType>(null);
+  // Phase 10 States
+  const [phase10Modal, setPhase10Modal] = useState<Phase10ModalType>(null);
   const [facingSpreadConfig, setFacingSpreadConfig] = useState<FacingSpreadConfig>(DEFAULT_FACING_SPREAD_CONFIG);
   const [showFacingSpread, setShowFacingSpread] = useState<boolean>(false);
   const [pinnedScratchpadNotes, setPinnedScratchpadNotes] = useState<string>(
@@ -1342,6 +1388,16 @@ export default function App() {
   );
   const [showPinnedScratchpad, setShowPinnedScratchpad] = useState<boolean>(false);
   const [showPrintCssAuditor, setShowPrintCssAuditor] = useState<boolean>(false);
+
+  // Phase 10 Task E4: Studio Settings Tab (3 Persistent Option Profiles)
+  const [studioSettings, setStudioSettings] = useState<StudioPhase10Settings>(() => loadStudioPhase10Settings());
+  const [showStudioSettingsTab, setShowStudioSettingsTab] = useState<boolean>(false);
+  const [isSavingStudioSettings, setIsSavingStudioSettings] = useState<boolean>(false);
+  const [studioSettingsSyncMeta, setStudioSettingsSyncMeta] = useState<{
+    nftProfile?: string;
+    tunedProfile?: string;
+    lastSyncedAt?: string;
+  }>({});
 
   // History Lineage & Disk Storage Quota states
   const [historyViewMode, setHistoryViewMode] = useState<'list' | 'lineage'>('list');
@@ -1458,6 +1514,10 @@ export default function App() {
     svgAutoScale: false,
     printCssTheme: '',
     printImageShader: 'none',
+    renderDpi: loadStudioPhase10Settings().renderEngineProfile.defaultDpi,
+    waitStrategy: loadStudioPhase10Settings().renderEngineProfile.waitStrategy,
+    fontHinting: loadStudioPhase10Settings().renderEngineProfile.fontHinting,
+    pdfStandard: loadStudioPhase10Settings().renderEngineProfile.pdfStandardDefault,
   });
 
   const [qrPreviewDataUrl, setQrPreviewDataUrl] = useState<string>('');
@@ -2235,6 +2295,32 @@ export default function App() {
     loadSample('invoice');
     fetchHistory();
     fetchHistoryMeta();
+    void (async () => {
+      try {
+        const res = await fetch('/api/studio-settings');
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.settings) {
+            const hydrated = saveStudioPhase10Settings(data.settings);
+            setStudioSettings(hydrated);
+            setOptions((prev) => ({
+              ...prev,
+              renderDpi: hydrated.renderEngineProfile.defaultDpi,
+              waitStrategy: hydrated.renderEngineProfile.waitStrategy,
+              fontHinting: hydrated.renderEngineProfile.fontHinting,
+              pdfStandard: hydrated.renderEngineProfile.pdfStandardDefault,
+            }));
+            setStudioSettingsSyncMeta({
+              nftProfile: data.nftables?.activeProfile,
+              tunedProfile: data.tuned?.activeProfile,
+              lastSyncedAt: hydrated.updatedAt,
+            });
+          }
+        }
+      } catch {
+        // offline/fallback uses localStorage settings
+      }
+    })();
   }, []);
 
   // Debounced auto-save for user HTML/CSS edits
@@ -2745,6 +2831,13 @@ export default function App() {
     return { words, chars, readingTimeMin, estPages, inkPercent: baseInk, inkLevel };
   }, [inputMode, rawHtml, markdownCode, pageBreakStats?.estimatedPages]);
 
+  // Phase 10 Task E1: memoized document minimap model (headings/tables/figures/page breaks)
+  const documentMinimapModel: DocumentMinimapModel = useMemo(() => {
+    const source = inputMode === 'markdown' ? markdownCode : rawHtml;
+    const estimatedPages = Math.max(1, pageBreakStats?.estimatedPages ?? liveDocumentStats.estPages ?? 1);
+    return buildDocumentMinimapModel(source, inputMode, estimatedPages);
+  }, [inputMode, rawHtml, markdownCode, pageBreakStats?.estimatedPages, liveDocumentStats.estPages]);
+
   // Live Print Legibility & Color Contrast Audit
   const legibilityAudit = useMemo(() => {
     const src = `${rawHtml}\n${options.customCss || ''}`;
@@ -2787,9 +2880,81 @@ export default function App() {
     }
   };
 
-  const fetchStorageQuota = async () => {
+  const selectWorkspaceLayout = (chosen: WorkspaceLayoutMode) => {
+    setWorkspaceLayout(chosen);
+    setShowStudioSettingsTab(false);
+    if (chosen === 'three-column' || chosen === 'quad-grid-command') setShowDomOutline(true);
+    if (chosen === 'focus-authoring') setShowDomOutline(false);
+    if (chosen === 'contract-redline-bench' || chosen === 'scientific-stem-workbench') {
+      applySplitRatioPreset(48);
+    }
+    setIsZenMode(chosen === 'presentation-theater' || chosen === 'zen-print-proof');
+  };
+
+  const applyStudioRenderProfileToOptions = (nextSettings: StudioPhase10Settings) => {
+    setOptions((prev) => ({
+      ...prev,
+      renderDpi: nextSettings.renderEngineProfile.defaultDpi,
+      waitStrategy: nextSettings.renderEngineProfile.waitStrategy,
+      fontHinting: nextSettings.renderEngineProfile.fontHinting,
+      pdfStandard: nextSettings.renderEngineProfile.pdfStandardDefault,
+      accessibilityEnabled:
+        nextSettings.renderEngineProfile.pdfStandardDefault === 'PDF/UA-2'
+          ? true
+          : prev.accessibilityEnabled,
+    }));
+    setPreviewKey((k) => k + 1);
+  };
+
+  const syncStudioSettingsToBackend = async (nextSettings: StudioPhase10Settings, opts?: { reset?: boolean }) => {
+    setIsSavingStudioSettings(true);
+    const persistedLocal = opts?.reset
+      ? resetStudioPhase10Settings()
+      : saveStudioPhase10Settings(nextSettings);
+    setStudioSettings(persistedLocal);
+    applyStudioRenderProfileToOptions(persistedLocal);
     try {
-      const res = await fetch('/api/storage-quota?quotaMb=250');
+      const res = await fetch(opts?.reset ? '/api/studio-settings/reset' : '/api/studio-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: opts?.reset ? '{}' : JSON.stringify({ settings: persistedLocal }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.settings) {
+          const synced = saveStudioPhase10Settings(data.settings);
+          setStudioSettings(synced);
+        }
+        if (data?.storageQuota) {
+          setStorageQuota(data.storageQuota);
+        }
+        setStudioSettingsSyncMeta({
+          nftProfile: data?.nftables?.activeProfile,
+          tunedProfile: data?.tuned?.activeProfile,
+          lastSyncedAt: new Date().toISOString(),
+        });
+        window.dispatchEvent(new CustomEvent('studio-settings-synced', { detail: data }));
+      }
+      pushActionToast({
+        variant: 'success',
+        title: opts?.reset ? 'Studio Settings Reset' : 'Studio Settings Synced',
+        message: 'Synced Render Engine, Agent Governance & Fedora Sandbox policies',
+      });
+    } catch {
+      pushActionToast({
+        variant: 'info',
+        title: 'Studio Settings Saved Locally',
+        message: 'Saved locally; backend sync will retry when server is reachable.',
+      });
+    } finally {
+      setIsSavingStudioSettings(false);
+    }
+  };
+
+  const fetchStorageQuota = async (overrideQuotaMb?: number) => {
+    try {
+      const quotaMb = overrideQuotaMb ?? studioSettings.fedoraSandboxPolicy.outputRetentionQuotaMb;
+      const res = await fetch(`/api/storage-quota?quotaMb=${encodeURIComponent(String(quotaMb))}`);
       if (res.ok) {
         const data = await res.json();
         setStorageQuota(data);
@@ -2855,7 +3020,13 @@ export default function App() {
         return;
       }
 
-      if (e.altKey && ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='].includes(e.key)) {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        setShowStudioSettingsTab((v) => !v);
+        return;
+      }
+
+      if (e.altKey && ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '[', ']'].includes(e.key)) {
         e.preventDefault();
         const layoutMap: Record<string, WorkspaceLayoutMode> = {
           '1': 'split-50-50',
@@ -2870,14 +3041,12 @@ export default function App() {
           '0': 'magazine-spread-facing',
           '-': 'dataroom-binder-desk',
           '=': 'prepress-separation-bench',
+          '[': 'contract-redline-bench',
+          ']': 'scientific-stem-workbench',
         };
         const chosen = layoutMap[e.key];
         if (chosen) {
-          setWorkspaceLayout(chosen);
-          if (chosen === 'three-column' || chosen === 'quad-grid-command') setShowDomOutline(true);
-          if (chosen === 'focus-authoring') setShowDomOutline(false);
-          if (chosen === 'presentation-theater' || chosen === 'zen-print-proof') setIsZenMode(true);
-          else setIsZenMode(false);
+          selectWorkspaceLayout(chosen);
         }
         return;
       }
@@ -3426,6 +3595,102 @@ export default function App() {
         onExecute: () => setActiveStudioTool('certsign'),
       },
       {
+        id: 'tool-x509-signature',
+        group: 'Protect & Verify',
+        title: 'X.509 Digital Signature & Inspect',
+        subtitle: 'Sign PDFs with X.509 certificate seals & inspect tamper state',
+        onExecute: () => setPhase10Modal('x509-signature'),
+      },
+      {
+        id: 'tool-contract-clause-matrix',
+        group: 'Author & Forms',
+        title: 'Contract Clause Library & Risk Matrix',
+        subtitle: 'Assemble 8-clause agreements with posture-aware risk scoring',
+        onExecute: () => setPhase10Modal('contract-clause-matrix'),
+      },
+      {
+        id: 'tool-scientific-formula-sheet',
+        group: 'Author & Forms',
+        title: 'Scientific Formula Sheet Compiler',
+        subtitle: 'Compile multi-column STEM sheets with SVG plots & constants',
+        onExecute: () => setPhase10Modal('scientific-formula-sheet'),
+      },
+      {
+        id: 'tool-pdfa3-efiling',
+        group: 'Author & Forms',
+        title: 'PDF/A-3u E-Filing Packager',
+        subtitle: 'Embed UBL XML + JSON payloads in a PDF/A-3u hybrid archive',
+        onExecute: () => setPhase10Modal('pdfa3-efiling'),
+      },
+      {
+        id: 'tool-multilingual-typesetter',
+        group: 'Author & Forms',
+        title: 'Multilingual Bi-Directional Typesetter',
+        subtitle: 'Typeset mixed LTR/RTL and CJK with ruby, bidi isolation & vertical mode',
+        onExecute: () => setPhase10Modal('multilingual-typesetter'),
+      },
+      {
+        id: 'tool-presentation-handout',
+        group: 'Author & Forms',
+        title: 'Presentation Handout & Speaker Notes Studio',
+        subtitle: 'Impose slide decks into 3-up ruled notes, 2-up scripts & 4-up grids',
+        onExecute: () => setPhase10Modal('presentation-handout'),
+      },
+      {
+        id: 'tool-geospatial-map-grid',
+        group: 'Author & Forms',
+        title: 'Geospatial Map Scale & Coordinate Grid Studio',
+        subtitle: 'Stamp UTM/Lat-Lon graticules, north arrows & scale bars onto site plans',
+        onExecute: () => setPhase10Modal('geospatial-map-grid'),
+      },
+      {
+        id: 'tool-bulk-regex-replace',
+        group: 'Author & Forms',
+        title: 'Bulk Regex Find-and-Replace Studio',
+        subtitle: 'Run ordered multi-rule regex transforms with presets, snippets & PDF compile',
+        onExecute: () => setPhase10Modal('bulk-regex-replace'),
+      },
+      {
+        id: 'tool-table-extractor',
+        group: 'Author & Forms',
+        title: 'PDF Table-to-CSV/JSON Extractor',
+        subtitle: 'Extract structured tables into JSON records, CSV, Markdown & column stats',
+        onExecute: () => setPhase10Modal('pdf-table-extractor'),
+      },
+      {
+        id: 'tool-a11y-remediator',
+        group: 'Author & Forms',
+        title: 'Accessibility Tag Remediator',
+        subtitle: 'Auto-fix alt text, SVG ARIA, th scope, heading order, lang & title',
+        onExecute: () => setPhase10Modal('a11y-tag-remediator'),
+      },
+      {
+        id: 'tool-icc-gamut',
+        group: 'Author & Forms',
+        title: 'ICC Gamut Warning Analyzer',
+        subtitle: 'Flag out-of-gamut sRGB colors vs press ICC profiles with safe-hex fixes',
+        onExecute: () => setPhase10Modal('icc-gamut-analyzer'),
+      },
+      {
+        id: 'tool-merkle-verifier',
+        group: 'Protect & Verify',
+        title: 'Merkle-Tree Page Verifier',
+        subtitle: 'Per-page SHA-256 Merkle tree with single-page inclusion proofs',
+        onExecute: () => setPhase10Modal('merkle-page-verifier'),
+      },
+      {
+        id: 'open-quick-insert',
+        group: 'Author & Forms',
+        title: 'Open Quick-Insert & Variable Bar',
+        subtitle: 'Slash-command blocks and {{variable}} pill autocomplete for the editor',
+        onExecute: () => {
+          setQuickInsertQuery('');
+          setQuickInsertCategory('all');
+          setQuickInsertActiveIdx(0);
+          setShowQuickInsertBar(true);
+        },
+      },
+      {
         id: 'tool-accessibility',
         group: 'Author & Forms',
         title: 'Accessibility Reading-Order & Alt-Text Remediator',
@@ -3764,13 +4029,16 @@ export default function App() {
         title: `Layout: ${m.label}`,
         subtitle: m.description,
         shortcut: m.shortcut,
-        onExecute: () => {
-          setWorkspaceLayout(m.id);
-          if (m.id === 'three-column' || m.id === 'quad-grid-command') setShowDomOutline(true);
-          if (m.id === 'focus-authoring') setShowDomOutline(false);
-          setIsZenMode(m.id === 'presentation-theater' || m.id === 'zen-print-proof');
-        },
+        onExecute: () => selectWorkspaceLayout(m.id),
       })),
+      {
+        id: 'open-studio-settings-tab',
+        group: 'Workspace',
+        title: 'Open Studio Settings Tab',
+        subtitle: 'Configure Render Engine Profile, Agent Governance Policy & Fedora Sandbox',
+        shortcut: 'Alt+S',
+        onExecute: () => setShowStudioSettingsTab(true),
+      },
       {
         id: 'ops-agent-governance',
         group: 'Linux & Agent Ops',
@@ -4444,6 +4712,163 @@ export default function App() {
     }, 20);
   };
 
+  // Phase 10 Task E2: Quick-Insert catalog filtering, insertion + live variable sync
+  const quickInsertItems: QuickInsertSnippetItem[] = useMemo(
+    () => filterQuickInsertCatalog(quickInsertQuery, quickInsertCategory, detectedVariables),
+    [quickInsertQuery, quickInsertCategory, detectedVariables]
+  );
+
+  const handleQuickInsertItemSelect = (item: QuickInsertSnippetItem) => {
+    const text = resolveQuickInsertText(item, inputMode === 'markdown' ? 'markdown' : 'code');
+    insertTextAtCursor(text);
+    userEditedDraftRef.current = true;
+    setPreviewKey((k) => k + 1);
+    const names = Array.from(text.matchAll(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g))
+      .map((m) => m[1])
+      .filter((n): n is string => Boolean(n));
+    if (names.length > 0) {
+      setInlineVariables((prev) => {
+        const next = { ...prev };
+        names.forEach((n) => {
+          if (!(n in next)) next[n] = '';
+        });
+        return next;
+      });
+    }
+    pushActionToast({ variant: 'success', title: 'Quick Insert Added', message: item.label });
+  };
+
+  const maybeAutoOpenQuickInsert = (value: string, cursor: number | null) => {
+    const pos = typeof cursor === 'number' && Number.isFinite(cursor) ? cursor : value.length;
+    const before = value.slice(0, Math.max(0, Math.min(pos, value.length)));
+    if (before.endsWith('{{')) {
+      setQuickInsertCategory('variable');
+      setQuickInsertQuery('');
+      setQuickInsertActiveIdx(0);
+      setShowQuickInsertBar(true);
+      return;
+    }
+    const lineStart = before.lastIndexOf('\n') + 1;
+    if (before.slice(lineStart) === '/') {
+      setQuickInsertCategory('slash');
+      setQuickInsertQuery('');
+      setQuickInsertActiveIdx(0);
+      setShowQuickInsertBar(true);
+    }
+  };
+
+  const handleQuickInsertSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setShowQuickInsertBar(false);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setQuickInsertActiveIdx((i) => (quickInsertItems.length === 0 ? 0 : (i + 1) % quickInsertItems.length));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setQuickInsertActiveIdx((i) =>
+        quickInsertItems.length === 0 ? 0 : (i - 1 + quickInsertItems.length) % quickInsertItems.length
+      );
+    } else if (e.key === 'Enter') {
+      const target = quickInsertItems[Math.min(quickInsertActiveIdx, Math.max(0, quickInsertItems.length - 1))];
+      if (target) {
+        e.preventDefault();
+        handleQuickInsertItemSelect(target);
+      }
+    }
+  };
+
+  const renderQuickInsertBar = () => {
+    if (!showQuickInsertBar) return null;
+    const totalCatalog = QUICK_INSERT_CATALOG.length + detectedVariables.length;
+    const activeItem = quickInsertItems[Math.min(quickInsertActiveIdx, Math.max(0, quickInsertItems.length - 1))];
+    return (
+      <div
+        data-testid="quick-insert-autocomplete-bar"
+        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 shadow-lg p-2 space-y-2 text-[11px]"
+      >
+        <div className="flex items-center gap-1.5">
+          <input
+            type="text"
+            data-testid="quick-insert-search-input"
+            value={quickInsertQuery}
+            onChange={(e) => {
+              setQuickInsertQuery(e.target.value);
+              setQuickInsertActiveIdx(0);
+            }}
+            onKeyDown={handleQuickInsertSearchKeyDown}
+            placeholder="Type to filter blocks or {{variables}}… (Esc to dismiss)"
+            className="flex-1 min-w-0 bg-transparent border border-slate-300 dark:border-slate-700 rounded px-2 py-1 font-mono text-[11px] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+          />
+          <button
+            type="button"
+            onClick={() => setShowQuickInsertBar(false)}
+            className="px-1.5 py-1 rounded text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+            title="Dismiss (Esc)"
+          >
+            ×
+          </button>
+        </div>
+        <div className="flex items-center gap-1">
+          {(
+            [
+              { id: 'all', label: 'All' },
+              { id: 'slash', label: 'Blocks (/)' },
+              { id: 'variable', label: 'Variables ({{)' },
+            ] as Array<{ id: QuickInsertTriggerFilter; label: string }>
+          ).map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => {
+                setQuickInsertCategory(f.id);
+                setQuickInsertActiveIdx(0);
+              }}
+              className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                quickInsertCategory === f.id
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+          <span className="ml-auto font-mono tabular-nums text-[10px] text-slate-500">
+            {quickInsertItems.length}/{totalCatalog}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-1 max-h-44 overflow-y-auto">
+          {quickInsertItems.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              data-testid={`quick-insert-item-${item.id}`}
+              onClick={() => handleQuickInsertItemSelect(item)}
+              onMouseEnter={() => setQuickInsertActiveIdx(idx)}
+              className={`text-left px-2 py-1 rounded border ${
+                activeItem && activeItem.id === item.id
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50'
+                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+              } hover:border-indigo-400`}
+              title={item.description}
+            >
+              <span className="flex items-center justify-between gap-1">
+                <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">{item.label}</span>
+                <span className="font-mono text-[9px] text-slate-500 shrink-0">{item.shortcutHint}</span>
+              </span>
+              <span className="block text-[9px] text-slate-500 truncate">
+                {item.category} · {item.description}
+              </span>
+            </button>
+          ))}
+          {quickInsertItems.length === 0 && (
+            <span className="col-span-2 text-center text-slate-500 py-2">No matching blocks or variables.</span>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   const scrollSyncRafRef = useRef<number | null>(null);
   const updateEditorCursorPos = (ta: HTMLTextAreaElement) => {
     const pos = ta.selectionStart || 0;
@@ -4466,6 +4891,7 @@ export default function App() {
       if (!ta || !iframeEl?.contentWindow) return;
       const maxEditor = Math.max(1, ta.scrollHeight - ta.clientHeight);
       const ratio = Math.max(0, Math.min(1, ta.scrollTop / maxEditor));
+      setMinimapScrollRatio(ratio);
       const lines = ta.value.slice(0, ta.selectionStart || 0).split('\n');
       const currentLineText = (ta.value.split('\n')[lines.length - 1] || '')
         .replace(/<[^>]+>/g, '')
@@ -4510,6 +4936,7 @@ export default function App() {
         const ratio = Math.max(0, Math.min(1, win.scrollY / maxPreview));
         const maxEditor = Math.max(1, ta.scrollHeight - ta.clientHeight);
         scrollSyncLockRef.current = 'preview';
+        setMinimapScrollRatio(ratio);
         ta.scrollTop = ratio * maxEditor;
         window.setTimeout(() => {
           if (scrollSyncLockRef.current === 'preview') scrollSyncLockRef.current = null;
@@ -4518,6 +4945,54 @@ export default function App() {
     } catch {
       // cross-origin iframe url mode safely ignored
     }
+  };
+
+  // Phase 10 Task E1: jump editor + live preview to a minimap ratio (0..1)
+  const jumpMinimapToRatio = (rawRatio: number) => {
+    const ratio = clampMinimapRatio(rawRatio);
+    setMinimapScrollRatio(ratio);
+    const ta = codeTextareaRef.current;
+    const iframeEl = previewTab === 'print' ? printPreviewIframeRef.current : screenPreviewIframeRef.current;
+    if (ta) {
+      const maxEditor = Math.max(1, ta.scrollHeight - ta.clientHeight);
+      ta.scrollTop = ratio * maxEditor;
+      const allLines = ta.value.split('\n');
+      const targetLine = minimapRatioToLineNumber(ratio, allLines.length);
+      const currentLineText = (allLines[targetLine - 1] || '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/^[#>*-\s]+/, '')
+        .trim()
+        .slice(0, 40);
+      try {
+        iframeEl?.contentWindow?.postMessage({ type: 'STUDIO_SCROLL_RATIO', ratio, targetText: currentLineText }, '*');
+        if (iframeEl?.contentDocument?.documentElement) {
+          const docEl = iframeEl.contentDocument.documentElement;
+          const bodyEl = iframeEl.contentDocument.body;
+          const maxPreview = Math.max(
+            1,
+            Math.max(docEl.scrollHeight, bodyEl?.scrollHeight || 0) - (iframeEl.contentWindow?.innerHeight || 0)
+          );
+          iframeEl.contentWindow?.scrollTo({ top: ratio * maxPreview });
+        }
+      } catch {
+        // cross-origin URL frame safely ignored
+      }
+    } else {
+      try {
+        iframeEl?.contentWindow?.postMessage({ type: 'STUDIO_SCROLL_RATIO', ratio }, '*');
+      } catch {
+        // cross-origin URL frame safely ignored
+      }
+    }
+  };
+
+  const handleMinimapTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    jumpMinimapToRatio(minimapClientYToRatio(e.clientY, rect.top, rect.height));
+  };
+
+  const jumpMinimapToBlock = (block: MinimapBlockItem) => {
+    jumpMinimapToRatio(block.offsetRatio);
   };
 
   // Handle file uploads (HTML or ZIP)
@@ -4743,6 +5218,10 @@ export default function App() {
       css: options.customCss,
       rasterMode: options.rasterMode,
       compression: options.compression,
+      renderDpi: options.renderDpi ?? studioSettings.renderEngineProfile.defaultDpi,
+      waitStrategy: options.waitStrategy ?? studioSettings.renderEngineProfile.waitStrategy,
+      fontHinting: options.fontHinting ?? studioSettings.renderEngineProfile.fontHinting,
+      pdfStandard: options.pdfStandard ?? studioSettings.renderEngineProfile.pdfStandardDefault,
       toc: options.enableToc
         ? {
             enabled: true,
@@ -4996,6 +5475,10 @@ export default function App() {
       css: opts.customCss,
       rasterMode: opts.rasterMode,
       compression: opts.compression,
+      renderDpi: opts.renderDpi ?? studioSettings.renderEngineProfile.defaultDpi,
+      waitStrategy: opts.waitStrategy ?? studioSettings.renderEngineProfile.waitStrategy,
+      fontHinting: opts.fontHinting ?? studioSettings.renderEngineProfile.fontHinting,
+      pdfStandard: opts.pdfStandard ?? studioSettings.renderEngineProfile.pdfStandardDefault,
       toc: opts.enableToc
         ? {
             enabled: true,
@@ -6546,19 +7029,12 @@ export default function App() {
             </button>
           </div>
 
-          {/* 8-Mode Workspace Layout Switcher (Alt+1..8) */}
+          {/* 14-Mode Workspace Layout Switcher (Alt+1..0, -, =, [, ]) */}
           <select
             data-testid="workspace-layout-select"
             value={workspaceLayout}
-            onChange={(e) => {
-              const chosen = e.target.value as WorkspaceLayoutMode;
-              setWorkspaceLayout(chosen);
-              if (chosen === 'three-column' || chosen === 'quad-grid-command') setShowDomOutline(true);
-              if (chosen === 'focus-authoring') setShowDomOutline(false);
-              if (chosen === 'presentation-theater' || chosen === 'zen-print-proof') setIsZenMode(true);
-              else setIsZenMode(false);
-            }}
-            title="Switch Workspace Layout Mode (Alt+1..8)"
+            onChange={(e) => selectWorkspaceLayout(e.target.value as WorkspaceLayoutMode)}
+            title="Switch Workspace Layout Mode (14 layouts: Alt+1..0, -, =, [, ])"
             className="px-2 py-1.5 text-xs font-medium rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 max-w-[132px] truncate shrink-0 cursor-pointer"
           >
             {WORKSPACE_LAYOUT_MODES.map((m) => (
@@ -6567,6 +7043,23 @@ export default function App() {
               </option>
             ))}
           </select>
+
+          {/* Dedicated Studio Settings Tab Button (Phase 10 Task E4) */}
+          <button
+            type="button"
+            data-testid="studio-settings-tab-btn"
+            aria-pressed={showStudioSettingsTab}
+            onClick={() => setShowStudioSettingsTab((v) => !v)}
+            title="Open Studio Settings Tab (Alt+S)"
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition whitespace-nowrap shrink-0 ${
+              showStudioSettingsTab
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
+            }`}
+          >
+            <Settings className="w-3.5 h-3.5 shrink-0" />
+            <span>Settings</span>
+          </button>
 
           {/* WCAG Compliance Audit Button */}
           <button
@@ -6880,6 +7373,102 @@ export default function App() {
                         color: 'text-emerald-600 dark:text-emerald-400',
                       },
                       {
+                        id: 'x509-signature' as const,
+                        testId: 'tool-menu-x509-signature',
+                        title: 'X.509 Digital Signature & Inspect',
+                        desc: 'Sign PDFs with X.509 certificate seals & inspect tamper state',
+                        icon: ShieldCheck,
+                        color: 'text-emerald-600 dark:text-emerald-400',
+                      },
+                      {
+                        id: 'contract-clause-matrix' as const,
+                        testId: 'tool-menu-contract-clause-matrix',
+                        title: 'Contract Clause Library & Risk Matrix',
+                        desc: 'Assemble 8-clause agreements with posture-aware risk scoring',
+                        icon: Scale,
+                        color: 'text-indigo-600 dark:text-indigo-400',
+                      },
+                      {
+                        id: 'scientific-formula-sheet' as const,
+                        testId: 'tool-menu-scientific-formula-sheet',
+                        title: 'Scientific Formula Sheet Compiler',
+                        desc: 'Compile multi-column STEM sheets with SVG plots & constants',
+                        icon: Calculator,
+                        color: 'text-indigo-600 dark:text-indigo-400',
+                      },
+                      {
+                        id: 'pdfa3-efiling' as const,
+                        testId: 'tool-menu-pdfa3-efiling',
+                        title: 'PDF/A-3u E-Filing Packager',
+                        desc: 'Embed UBL XML + JSON payloads in a PDF/A-3u hybrid archive',
+                        icon: Archive,
+                        color: 'text-indigo-600 dark:text-indigo-400',
+                      },
+                      {
+                        id: 'multilingual-typesetter' as const,
+                        testId: 'tool-menu-multilingual-typesetter',
+                        title: 'Multilingual Bi-Directional Typesetter',
+                        desc: 'Typeset mixed LTR/RTL and CJK with ruby, bidi isolation & vertical mode',
+                        icon: Languages,
+                        color: 'text-indigo-600 dark:text-indigo-400',
+                      },
+                      {
+                        id: 'presentation-handout' as const,
+                        testId: 'tool-menu-presentation-handout',
+                        title: 'Presentation Handout & Speaker Notes Studio',
+                        desc: 'Impose slide decks into 3-up ruled notes, 2-up scripts & 4-up grids',
+                        icon: Presentation,
+                        color: 'text-indigo-600 dark:text-indigo-400',
+                      },
+                      {
+                        id: 'geospatial-map-grid' as const,
+                        testId: 'tool-menu-geospatial-map-grid',
+                        title: 'Geospatial Map Scale & Coordinate Grid Studio',
+                        desc: 'Stamp UTM/Lat-Lon graticules, north arrows & scale bars onto site plans',
+                        icon: Globe,
+                        color: 'text-indigo-600 dark:text-indigo-400',
+                      },
+                      {
+                        id: 'bulk-regex-replace' as const,
+                        testId: 'tool-menu-bulk-regex-replace',
+                        title: 'Bulk Regex Find-and-Replace Studio',
+                        desc: 'Ordered multi-rule regex transforms with presets, snippets & PDF compile',
+                        icon: Replace,
+                        color: 'text-indigo-600 dark:text-indigo-400',
+                      },
+                      {
+                        id: 'pdf-table-extractor' as const,
+                        testId: 'tool-menu-table-extractor',
+                        title: 'PDF Table-to-CSV/JSON Extractor',
+                        desc: 'Structured tables into JSON records, CSV, Markdown & column stats',
+                        icon: Table2,
+                        color: 'text-indigo-600 dark:text-indigo-400',
+                      },
+                      {
+                        id: 'a11y-tag-remediator' as const,
+                        testId: 'tool-menu-a11y-remediator',
+                        title: 'Accessibility Tag Remediator',
+                        desc: 'Auto-fix alt text, SVG ARIA, th scope, heading order, lang & title',
+                        icon: Accessibility,
+                        color: 'text-indigo-600 dark:text-indigo-400',
+                      },
+                      {
+                        id: 'icc-gamut-analyzer' as const,
+                        testId: 'tool-menu-icc-gamut',
+                        title: 'ICC Gamut Warning Analyzer',
+                        desc: 'Out-of-gamut sRGB vs press ICC profiles with safe-hex fixes',
+                        icon: Palette,
+                        color: 'text-fuchsia-600 dark:text-fuchsia-400',
+                      },
+                      {
+                        id: 'merkle-page-verifier' as const,
+                        testId: 'tool-menu-merkle-verifier',
+                        title: 'Merkle-Tree Page Verifier',
+                        desc: 'Per-page SHA-256 Merkle tree with single-page inclusion proofs',
+                        icon: ShieldCheck,
+                        color: 'text-emerald-600 dark:text-emerald-400',
+                      },
+                      {
                         id: 'encrypt' as const,
                         testId: 'tool-menu-encrypt',
                         title: 'Password Encryption & Permissions',
@@ -7119,6 +7708,8 @@ export default function App() {
                             setShowToolsMenu(false);
                             if (['rfc3161-timestamp', 'magazine-typesetter', 'calculated-acroform', 'dataroom-dealbinder', 'vdp-matrix', 'graphics-phase9'].includes(tool.id)) {
                               setPhase9Modal(tool.id as Phase9ModalType);
+                            } else if (['x509-signature', 'contract-clause-matrix', 'scientific-formula-sheet', 'pdfa3-efiling', 'multilingual-typesetter', 'presentation-handout', 'geospatial-map-grid', 'bulk-regex-replace', 'pdf-table-extractor', 'a11y-tag-remediator', 'icc-gamut-analyzer', 'merkle-page-verifier'].includes(tool.id)) {
+                              setPhase10Modal(tool.id as Phase10ModalType);
                             } else {
                               setActiveStudioTool(tool.id as any);
                             }
@@ -7296,7 +7887,394 @@ export default function App() {
         </div>
       )}
 
-      {/* ── Main Workspace ────────────────────────────────────────── */}
+      {showStudioSettingsTab ? (
+        <section
+          data-testid="studio-settings-tab"
+          aria-label="Studio Settings"
+          className="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-950 p-5 md:p-6"
+        >
+          <div className="max-w-6xl mx-auto space-y-5">
+            {/* Settings Header Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+              <div>
+                <h1 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  <span>Studio Settings &amp; Runtime Policies</span>
+                </h1>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                  Configure deterministic Chromium PDF rendering, AI agent governance defaults, and Fedora 41 sandbox &amp; retention policies.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="reset-studio-settings-btn"
+                  disabled={isSavingStudioSettings}
+                  onClick={() => void syncStudioSettingsToBackend(DEFAULT_STUDIO_PHASE10_SETTINGS, { reset: true })}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset to Defaults</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="save-studio-settings-btn"
+                  disabled={isSavingStudioSettings}
+                  onClick={() => void syncStudioSettingsToBackend(studioSettings)}
+                  className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs disabled:opacity-50"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{isSavingStudioSettings ? 'Syncing...' : 'Save & Sync Studio Settings'}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="close-studio-settings-btn"
+                  onClick={() => setShowStudioSettingsTab(false)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium flex items-center gap-1"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Back to Workspace</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 3-Column Setting Cards */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {/* Option 1: Deterministic Render Engine Profile */}
+              <div
+                data-testid="settings-option-render-engine"
+                className="studio-surface studio-border rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col gap-3.5"
+              >
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <Printer className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                      1. Render Engine Profile
+                    </h2>
+                  </div>
+                  <span className="font-mono tabular-nums text-[10px] px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                    {studioSettings.renderEngineProfile.defaultDpi} DPI
+                  </span>
+                </div>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Default Render DPI</span>
+                  <select
+                    data-testid="settings-render-dpi-select"
+                    value={studioSettings.renderEngineProfile.defaultDpi}
+                    onChange={(e) => {
+                      const nextDpi = Number(e.target.value) as RenderEngineDpi;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        renderEngineProfile: { ...prev.renderEngineProfile, defaultDpi: nextDpi },
+                      }));
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono tabular-nums text-xs"
+                  >
+                    <option value={150}>150 DPI Draft</option>
+                    <option value={300}>300 DPI Commercial</option>
+                    <option value={600}>600 DPI Archival</option>
+                  </select>
+                </label>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Chromium Wait Strategy</span>
+                  <select
+                    data-testid="settings-wait-strategy-select"
+                    value={studioSettings.renderEngineProfile.waitStrategy}
+                    onChange={(e) => {
+                      const waitStrategy = e.target.value as RenderWaitStrategy;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        renderEngineProfile: { ...prev.renderEngineProfile, waitStrategy },
+                      }));
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-xs"
+                  >
+                    <option value="networkidle0">networkidle0 (Full Asset Settle)</option>
+                    <option value="networkidle2">networkidle2 (Fast Stream Tolerant)</option>
+                    <option value="domcontentloaded">domcontentloaded (Instant Local)</option>
+                  </select>
+                </label>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Font Hinting Mode</span>
+                  <select
+                    data-testid="settings-font-hinting-select"
+                    value={studioSettings.renderEngineProfile.fontHinting}
+                    onChange={(e) => {
+                      const fontHinting = e.target.value as RenderFontHinting;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        renderEngineProfile: { ...prev.renderEngineProfile, fontHinting },
+                      }));
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-xs"
+                  >
+                    <option value="full-prepress">full-prepress (geometricPrecision)</option>
+                    <option value="slight">slight (optimizeLegibility)</option>
+                    <option value="none">none (optimizeSpeed)</option>
+                  </select>
+                </label>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Default PDF Standard</span>
+                  <select
+                    data-testid="settings-pdf-standard-select"
+                    value={studioSettings.renderEngineProfile.pdfStandardDefault}
+                    onChange={(e) => {
+                      const pdfStandardDefault = e.target.value as RenderPdfStandard;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        renderEngineProfile: { ...prev.renderEngineProfile, pdfStandardDefault },
+                      }));
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-xs"
+                  >
+                    <option value="Standard">Standard (PDF 1.7)</option>
+                    <option value="PDF/X-4">PDF/X-4 (Commercial Prepress)</option>
+                    <option value="PDF/A-3u">PDF/A-3u (Archival Hybrid)</option>
+                    <option value="PDF/UA-2">PDF/UA-2 (Accessible Tagged)</option>
+                  </select>
+                </label>
+              </div>
+
+              {/* Option 2: Autonomous Agent Governance Policy */}
+              <div
+                data-testid="settings-option-agent-governance"
+                className="studio-surface studio-border rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col gap-3.5"
+              >
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <Bot className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                      2. Agent Governance Policy
+                    </h2>
+                  </div>
+                  <span className="font-mono tabular-nums text-[10px] px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                    {studioSettings.agentGovernancePolicy.defaultTokenBudgetCap.toLocaleString()} tok
+                  </span>
+                </div>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Schema Auto-Coercion Level</span>
+                  <select
+                    data-testid="settings-agent-coercion-select"
+                    value={studioSettings.agentGovernancePolicy.autoCoercionLevel}
+                    onChange={(e) => {
+                      const autoCoercionLevel = e.target.value as AgentAutoCoercionLevel;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        agentGovernancePolicy: { ...prev.agentGovernancePolicy, autoCoercionLevel },
+                      }));
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-xs"
+                  >
+                    <option value="strict-reject">Strict Reject</option>
+                    <option value="safe-coerce">Safe Coerce</option>
+                    <option value="aggressive-repair">Aggressive Grammar Repair</option>
+                  </select>
+                </label>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Default Token Budget Cap</span>
+                  <select
+                    data-testid="settings-agent-token-cap-select"
+                    value={studioSettings.agentGovernancePolicy.defaultTokenBudgetCap}
+                    onChange={(e) => {
+                      const defaultTokenBudgetCap = Number(e.target.value) as AgentTokenBudgetCap;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        agentGovernancePolicy: { ...prev.agentGovernancePolicy, defaultTokenBudgetCap },
+                      }));
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono tabular-nums text-xs"
+                  >
+                    <option value={2000}>2,000 tokens</option>
+                    <option value={4000}>4,000 tokens</option>
+                    <option value={8000}>8,000 tokens</option>
+                    <option value={16000}>16,000 tokens</option>
+                  </select>
+                </label>
+
+                <label className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 cursor-pointer text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-800 dark:text-slate-200">Cryptographic Receipt Auto-Signing</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">Sign agent tool outputs with Merkle &amp; HMAC receipts</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    data-testid="settings-agent-autosign-toggle"
+                    checked={studioSettings.agentGovernancePolicy.autoSignReceipts}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        agentGovernancePolicy: { ...prev.agentGovernancePolicy, autoSignReceipts: checked },
+                      }));
+                    }}
+                    className="w-4 h-4 accent-indigo-600"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 cursor-pointer text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-800 dark:text-slate-200">Semantic SimHash Cache Default</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">Deduplicate near-identical agent HTML renders</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    data-testid="settings-agent-semantic-cache-toggle"
+                    checked={studioSettings.agentGovernancePolicy.semanticCacheDefault}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        agentGovernancePolicy: { ...prev.agentGovernancePolicy, semanticCacheDefault: checked },
+                      }));
+                    }}
+                    className="w-4 h-4 accent-indigo-600"
+                  />
+                </label>
+              </div>
+
+              {/* Option 3: Fedora Linux Sandbox & Storage Policy */}
+              <div
+                data-testid="settings-option-fedora-sandbox"
+                className="studio-surface studio-border rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col gap-3.5"
+              >
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                      3. Fedora Sandbox &amp; Storage
+                    </h2>
+                  </div>
+                  <span className="font-mono tabular-nums text-[10px] px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                    {studioSettings.fedoraSandboxPolicy.outputRetentionQuotaMb} MB
+                  </span>
+                </div>
+
+                <label className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 cursor-pointer text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-800 dark:text-slate-200">SSRF Loopback Strict Firewall (nftables)</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Enforce <code className="font-mono">strict-loopback-only</code> on URL fetches
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    data-testid="settings-fedora-ssrf-toggle"
+                    checked={studioSettings.fedoraSandboxPolicy.ssrfLoopbackStrictMode}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        fedoraSandboxPolicy: { ...prev.fedoraSandboxPolicy, ssrfLoopbackStrictMode: checked },
+                      }));
+                    }}
+                    className="w-4 h-4 accent-sky-600"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 cursor-pointer text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-800 dark:text-slate-200">Auto-Btrfs Reflink Scratchpad Snapshots</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">Instant CoW snapshot after each PDF render</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    data-testid="settings-fedora-btrfs-toggle"
+                    checked={studioSettings.fedoraSandboxPolicy.autoBtrfsReflinkSnapshots}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        fedoraSandboxPolicy: { ...prev.fedoraSandboxPolicy, autoBtrfsReflinkSnapshots: checked },
+                      }));
+                    }}
+                    className="w-4 h-4 accent-sky-600"
+                  />
+                </label>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Output Retention Quota</span>
+                  <select
+                    data-testid="settings-fedora-quota-select"
+                    value={studioSettings.fedoraSandboxPolicy.outputRetentionQuotaMb}
+                    onChange={(e) => {
+                      const outputRetentionQuotaMb = Number(e.target.value) as FedoraRetentionQuotaMb;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        fedoraSandboxPolicy: { ...prev.fedoraSandboxPolicy, outputRetentionQuotaMb },
+                      }));
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono tabular-nums text-xs"
+                  >
+                    <option value={250}>250 MB</option>
+                    <option value={500}>500 MB</option>
+                    <option value={1000}>1,000 MB</option>
+                    <option value={2500}>2,500 MB</option>
+                  </select>
+                </label>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Default tuned-adm Kernel Profile</span>
+                  <select
+                    data-testid="settings-fedora-tuned-select"
+                    value={studioSettings.fedoraSandboxPolicy.defaultTunedProfile}
+                    onChange={(e) => {
+                      const defaultTunedProfile = e.target.value as FedoraDefaultTunedProfile;
+                      setStudioSettings((prev) => ({
+                        ...prev,
+                        fedoraSandboxPolicy: { ...prev.fedoraSandboxPolicy, defaultTunedProfile },
+                      }));
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-xs"
+                  >
+                    <option value="throughput-performance">throughput-performance</option>
+                    <option value="latency-performance">latency-performance</option>
+                    <option value="balanced">balanced</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            {/* Live JSON / CLI Policy Summary Preview */}
+            <div
+              data-testid="settings-policy-summary-preview"
+              className="studio-surface studio-border rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <span>Active Policy Summary &amp; Fedora CLI Preview</span>
+                </span>
+                <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
+                  nftables: {studioSettingsSyncMeta.nftProfile || (studioSettings.fedoraSandboxPolicy.ssrfLoopbackStrictMode ? 'strict-loopback-only' : 'standard-egress-filter')} · tuned: {studioSettingsSyncMeta.tunedProfile || studioSettings.fedoraSandboxPolicy.defaultTunedProfile}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-[11px]">
+                <pre className="p-3 rounded-lg bg-slate-950 text-slate-100 border border-slate-800 overflow-x-auto leading-relaxed">
+                  {JSON.stringify(studioSettings, null, 2)}
+                </pre>
+                <pre className="p-3 rounded-lg bg-slate-950 text-sky-200 border border-slate-800 overflow-x-auto leading-relaxed">
+                  {[
+                    `# Fedora 41 Runtime Sync Commands`,
+                    `sudo tuned-adm profile ${studioSettings.fedoraSandboxPolicy.defaultTunedProfile}`,
+                    `sudo nft -f /etc/nftables/html2pdf-sandbox.nft # profile=${studioSettings.fedoraSandboxPolicy.ssrfLoopbackStrictMode ? 'strict-loopback-only' : 'standard-egress-filter'}`,
+                    studioSettings.fedoraSandboxPolicy.autoBtrfsReflinkSnapshots
+                      ? `cp --reflink=always output/*.pdf /dev/shm/html2pdf_btrfs_cow_scratch/`
+                      : `# autoBtrfsReflinkSnapshots=false (manual snapshots)`,
+                    `# Output Quota: ${studioSettings.fedoraSandboxPolicy.outputRetentionQuotaMb} MB · DPI: ${studioSettings.renderEngineProfile.defaultDpi} · Standard: ${studioSettings.renderEngineProfile.pdfStandardDefault}`,
+                  ].join('\n')}
+                </pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+      /* ── Main Workspace ────────────────────────────────────────── */
       <div className={`flex-1 flex ${workspaceLayout === 'vertical-ultrawide' ? 'flex-col' : 'flex-row'} overflow-hidden relative min-w-0`}>
         {/* LEFT COLUMN: Input & Controls (Resizable + Zen/Theater-collapsible) */}
         {!isZenMode && workspaceLayout !== 'presentation-theater' && workspaceLayout !== 'zen-print-proof' && (
@@ -8085,6 +9063,26 @@ export default function App() {
                       <Braces className="w-3 h-3" />
                       <span>Snippets</span>
                     </button>
+                    <button
+                      type="button"
+                      data-testid="open-quick-insert-btn"
+                      onClick={() => {
+                        setQuickInsertQuery('');
+                        setQuickInsertCategory('all');
+                        setQuickInsertActiveIdx(0);
+                        setShowQuickInsertBar((v) => !v);
+                      }}
+                      aria-pressed={showQuickInsertBar}
+                      className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border transition ${
+                        showQuickInsertBar
+                          ? 'bg-indigo-600 text-white border-indigo-600'
+                          : 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-500/40'
+                      }`}
+                      title="Quick Insert (/ · {{) blocks & variable pills"
+                    >
+                      <Zap className="w-3 h-3" />
+                      <span>Quick Insert</span>
+                    </button>
                     <span className="text-[10px] text-slate-500 tabular-nums">{(rawHtml.length / 1024).toFixed(1)} KB</span>
                   </div>
                 </div>
@@ -8187,6 +9185,7 @@ export default function App() {
                     </button>
                   </div>
                 )}
+                {renderQuickInsertBar()}
                 <textarea
                   ref={codeTextareaRef}
                   data-testid="html-source-textarea"
@@ -8196,6 +9195,7 @@ export default function App() {
                     userEditedDraftRef.current = true;
                     setRawHtml(e.target.value);
                     setPreviewKey((k) => k + 1);
+                    maybeAutoOpenQuickInsert(e.target.value, e.target.selectionStart);
                   }}
                   onScroll={syncEditorToPreviewScroll}
                   onClick={(e) => updateEditorCursorPos(e.currentTarget)}
@@ -8417,6 +9417,26 @@ export default function App() {
                       <Braces className="w-3 h-3" />
                       <span>Snippets</span>
                     </button>
+                    <button
+                      type="button"
+                      data-testid="open-quick-insert-btn"
+                      onClick={() => {
+                        setQuickInsertQuery('');
+                        setQuickInsertCategory('all');
+                        setQuickInsertActiveIdx(0);
+                        setShowQuickInsertBar((v) => !v);
+                      }}
+                      aria-pressed={showQuickInsertBar}
+                      className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border transition ${
+                        showQuickInsertBar
+                          ? 'bg-indigo-600 text-white border-indigo-600'
+                          : 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-500/40'
+                      }`}
+                      title="Quick Insert (/ · {{) blocks & variable pills"
+                    >
+                      <Zap className="w-3 h-3" />
+                      <span>Quick Insert</span>
+                    </button>
                   </div>
                 </div>
                 {selectionToolbarEnabled && editorSelection && editorSelection.text.trim().length > 0 && (
@@ -8508,6 +9528,7 @@ export default function App() {
                     </button>
                   </div>
                 )}
+                {renderQuickInsertBar()}
                 <textarea
                   ref={codeTextareaRef}
                   data-testid="markdown-source-textarea"
@@ -8516,6 +9537,7 @@ export default function App() {
                   onChange={(e) => {
                     setMarkdownCode(e.target.value);
                     setPreviewKey((k) => k + 1);
+                    maybeAutoOpenQuickInsert(e.target.value, e.target.selectionStart);
                   }}
                   onScroll={syncEditorToPreviewScroll}
                   onClick={(e) => updateEditorCursorPos(e.currentTarget)}
@@ -8945,6 +9967,21 @@ export default function App() {
                     >
                       <ImageIcon className="w-2.5 h-2.5" />
                       <span>+ Image/SVG</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="toggle-minimap-btn"
+                      onClick={() => setShowMinimapNavigator((v) => !v)}
+                      aria-pressed={showMinimapNavigator}
+                      className={`px-2 py-0.5 rounded font-sans font-semibold flex items-center gap-1 border transition ${
+                        showMinimapNavigator
+                          ? 'bg-indigo-600 text-white border-indigo-600'
+                          : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      }`}
+                      title="Toggle Synchronized Minimap Navigator rail (44-52px)"
+                    >
+                      <Columns3 className="w-2.5 h-2.5" />
+                      <span>Minimap</span>
                     </button>
                   </div>
                 </div>
@@ -12160,6 +13197,134 @@ export default function App() {
           </div>
         )}
 
+        {/* Synchronized Split-Screen Minimap Navigator (Phase 10 Task E1) */}
+        {!isZenMode &&
+          workspaceLayout !== 'presentation-theater' &&
+          workspaceLayout !== 'zen-print-proof' &&
+          showMinimapNavigator && (
+            <aside
+              data-testid="studio-minimap-navigator"
+              aria-label="Document minimap navigator"
+              style={{ width: 48 }}
+              className="studio-surface studio-border shrink-0 border-x border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 flex flex-col items-stretch overflow-hidden"
+            >
+              <div className="flex flex-col items-center gap-0.5 py-1 border-b border-slate-200 dark:border-slate-800 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => jumpMinimapToRatio(0)}
+                  className="p-0.5 rounded text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+                  title="Jump to Top (0%)"
+                  aria-label="Jump minimap to top"
+                >
+                  <ChevronUp className="w-3.5 h-3.5" />
+                </button>
+                <span className="font-mono tabular-nums text-[9px] font-bold text-slate-600 dark:text-slate-300">
+                  {Math.round(minimapScrollRatio * 100)}%
+                </span>
+                <span className="text-[8px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Map
+                </span>
+              </div>
+              <div
+                data-testid="minimap-track"
+                role="slider"
+                aria-label="Document scroll position"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(minimapScrollRatio * 100)}
+                aria-valuetext={`${Math.round(minimapScrollRatio * 100)} percent`}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                    e.preventDefault();
+                    jumpMinimapToRatio(minimapScrollRatio - 0.1);
+                  } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+                    e.preventDefault();
+                    jumpMinimapToRatio(minimapScrollRatio + 0.1);
+                  } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    jumpMinimapToRatio(0);
+                  } else if (e.key === 'End') {
+                    e.preventDefault();
+                    jumpMinimapToRatio(1);
+                  }
+                }}
+                onClick={handleMinimapTrackClick}
+                className="relative flex-1 min-h-0 cursor-pointer overflow-hidden focus:outline-none focus:ring-1 focus:ring-inset focus:ring-indigo-500"
+                title="Click to jump editor + preview to this position"
+              >
+                <div className="absolute inset-x-1.5 top-1 bottom-1 flex flex-col gap-px">
+                  {documentMinimapModel.blocks.map((block) =>
+                    block.type === 'paragraph' ? (
+                      <div
+                        key={block.id}
+                        title={`${block.label} · Ln ${block.lineNumber}`}
+                        style={{ height: `${Math.max(0.25, block.heightRatio * 100)}%`, minHeight: 1 }}
+                        className="w-full rounded-sm bg-slate-300 dark:bg-slate-700"
+                      />
+                    ) : (
+                      <button
+                        key={block.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          jumpMinimapToBlock(block);
+                        }}
+                        title={`${block.label} · Ln ${block.lineNumber}`}
+                        aria-label={`Jump to ${block.type} ${block.label} at line ${block.lineNumber}`}
+                        style={{ height: `${Math.max(0.35, block.heightRatio * 100)}%`, minHeight: 2 }}
+                        className={`w-full rounded-sm transition hover:brightness-110 focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+                          block.type === 'heading'
+                            ? 'bg-indigo-500'
+                            : block.type === 'table'
+                              ? 'bg-emerald-500'
+                              : block.type === 'figure'
+                                ? 'bg-sky-500'
+                                : 'border border-dashed border-amber-500 bg-amber-400/40'
+                        }`}
+                      />
+                    )
+                  )}
+                </div>
+                {documentMinimapModel.pageMarkers.map((marker) => (
+                  <button
+                    key={`minimap-page-${marker.pageNumber}-${marker.offsetRatio}`}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      jumpMinimapToRatio(marker.offsetRatio);
+                    }}
+                    title={`Go to page ${marker.pageNumber}`}
+                    aria-label={`Jump minimap to page ${marker.pageNumber}`}
+                    style={{ top: `${marker.offsetRatio * 100}%` }}
+                    className="absolute inset-x-0.5 flex items-center gap-0.5 border-t border-dashed border-amber-500 text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  >
+                    <span className="font-mono tabular-nums text-[8px] font-bold leading-none pt-px">
+                      P{marker.pageNumber}
+                    </span>
+                  </button>
+                ))}
+                <div
+                  data-testid="minimap-viewport-slider"
+                  aria-hidden="true"
+                  style={{ top: `${minimapScrollRatio * 80}%` }}
+                  className="absolute inset-x-0.5 h-[20%] rounded border border-indigo-500/70 bg-indigo-500/15 pointer-events-none"
+                />
+              </div>
+              <div className="flex flex-col items-center py-1 border-t border-slate-200 dark:border-slate-800 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => jumpMinimapToRatio(1)}
+                  className="p-0.5 rounded text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+                  title="Jump to Bottom (100%)"
+                  aria-label="Jump minimap to bottom"
+                >
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </aside>
+          )}
+
         {/* RIGHT COLUMN: Live Viewport, Print Preview & PDF Viewer */}
         <div className="flex-1 min-w-0 flex flex-col bg-slate-100 dark:bg-slate-950 overflow-hidden relative">
           {/* Viewport Control Bar */}
@@ -14317,6 +15482,7 @@ export default function App() {
                         const iframeEl = previewTab === 'print' ? printPreviewIframeRef.current : screenPreviewIframeRef.current;
                         const total = Math.max(1, pageBreakStats?.estimatedPages ?? liveDocumentStats.estPages);
                         const ratio = total > 1 ? idx / (total - 1) : 0;
+                        setMinimapScrollRatio(ratio);
                         iframeEl?.contentWindow?.postMessage({ type: 'STUDIO_SCROLL_RATIO', ratio }, '*');
                       }
                     }}
@@ -14577,9 +15743,211 @@ export default function App() {
             >
               Toggle CMYK Heatmap ({showCmykHeatmap ? 'ON' : 'OFF'})
             </button>
+            <button
+              type="button"
+              data-testid="prepress-icc-gamut-btn"
+              onClick={() => setPhase10Modal('icc-gamut-analyzer')}
+              className="w-full py-1.5 px-2.5 rounded bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-semibold text-[11px] text-left"
+            >
+              ICC Gamut Warnings
+            </button>
           </aside>
         )}
+
+        {/* Contract Redline Bench Rail (Phase 10 Task E3 layout 13) */}
+        {workspaceLayout === 'contract-redline-bench' && (() => {
+          const activeSrc = inputMode === 'markdown' ? markdownCode : rawHtml;
+          const clauseMatches = activeSrc.match(/<(section|h[23])\b|^#{2,3}\s+/gim) || [];
+          const isSigned = Boolean(lastResult?.fileName && /signed|x509/i.test(lastResult.fileName));
+          return (
+            <aside
+              data-testid="contract-redline-rail"
+              className="studio-surface studio-border w-64 shrink-0 border-l border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/95 p-3 flex flex-col gap-2.5 text-xs overflow-y-auto"
+            >
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                <span className="font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                  <Scale className="w-3.5 h-3.5" />
+                  <span>Contract Redline</span>
+                </span>
+                <span className="font-mono text-[10px] text-indigo-600 dark:text-indigo-400">Alt+[</span>
+              </div>
+              <div className="p-2 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 font-mono tabular-nums text-[10px] space-y-1">
+                <div className="text-slate-400 uppercase text-[9px]">Legal &amp; Provenance Readiness</div>
+                <div className="flex justify-between">
+                  <span>Active Clauses:</span>
+                  <strong className="text-slate-800 dark:text-slate-200">{clauseMatches.length}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>X.509 Status:</span>
+                  <strong className={isSigned ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
+                    {isSigned ? 'Signed' : 'Unsigned Draft'}
+                  </strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>Merkle Root Ready:</span>
+                  <strong className="text-emerald-600 dark:text-emerald-400">
+                    Yes ({liveDocumentStats.estPages}p)
+                  </strong>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-testid="contract-rail-clause-matrix-btn"
+                onClick={() => setPhase10Modal('contract-clause-matrix')}
+                className="w-full py-1.5 px-2.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px] text-left"
+              >
+                Contract Clause &amp; Risk Matrix
+              </button>
+              <button
+                type="button"
+                data-testid="contract-rail-x509-btn"
+                onClick={() => setPhase10Modal('x509-signature')}
+                className="w-full py-1.5 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 font-medium text-[11px] text-left"
+              >
+                X.509 Digital Signature &amp; Inspect
+              </button>
+              <button
+                type="button"
+                data-testid="contract-rail-merkle-btn"
+                onClick={() => setPhase10Modal('merkle-page-verifier')}
+                className="w-full py-1.5 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 font-medium text-[11px] text-left"
+              >
+                Merkle-Tree Page Verifier
+              </button>
+              <button
+                type="button"
+                data-testid="contract-rail-regex-btn"
+                onClick={() => setPhase10Modal('bulk-regex-replace')}
+                className="w-full py-1.5 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 font-medium text-[11px] text-left"
+              >
+                Bulk Regex Clause Replace
+              </button>
+              <button
+                type="button"
+                data-testid="contract-rail-redline-btn"
+                onClick={() => setActiveStudioTool('redline-report')}
+                className="w-full py-1.5 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 font-medium text-[11px] text-left"
+              >
+                Redline Diff Inspector
+              </button>
+              <button
+                type="button"
+                data-testid="contract-rail-load-template-btn"
+                onClick={() => {
+                  loadSample('contract');
+                  setInputMode('code');
+                  pushActionToast({
+                    variant: 'success',
+                    title: 'Legal Deal Template Loaded',
+                    message: 'Loaded Master Services Agreement (MSA) into HTML editor.',
+                  });
+                }}
+                className="w-full py-1.5 px-2.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] text-left mt-1"
+              >
+                Load Legal Deal Template
+              </button>
+            </aside>
+          );
+        })()}
+
+        {/* Scientific STEM Workbench Rail (Phase 10 Task E3 layout 14) */}
+        {workspaceLayout === 'scientific-stem-workbench' && (() => {
+          const activeSrc = inputMode === 'markdown' ? markdownCode : rawHtml;
+          const equationMatches = activeSrc.match(/\$\$[\s\S]*?\$\$|\\\([\s\S]*?\\\)|class=["'][^"']*katex/gi) || [];
+          const plotMatches = activeSrc.match(/<(svg|canvas)\b/gi) || [];
+          return (
+            <aside
+              data-testid="scientific-stem-rail"
+              className="studio-surface studio-border w-64 shrink-0 border-l border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/95 p-3 flex flex-col gap-2.5 text-xs overflow-y-auto"
+            >
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                <span className="font-bold text-sky-700 dark:text-sky-300 flex items-center gap-1.5">
+                  <Calculator className="w-3.5 h-3.5" />
+                  <span>Scientific STEM</span>
+                </span>
+                <span className="font-mono text-[10px] text-sky-600 dark:text-sky-400">Alt+]</span>
+              </div>
+              <div className="p-2 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 font-mono tabular-nums text-[10px] space-y-1">
+                <div className="text-slate-400 uppercase text-[9px]">STEM &amp; Cartographic Telemetry</div>
+                <div className="flex justify-between">
+                  <span>Equations:</span>
+                  <strong className="text-slate-800 dark:text-slate-200">{equationMatches.length}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>SVG Plots:</span>
+                  <strong className="text-slate-800 dark:text-slate-200">{plotMatches.length}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span>Coordinate Datum:</span>
+                  <strong className="text-sky-600 dark:text-sky-400">WGS84</strong>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-testid="stem-rail-formula-btn"
+                onClick={() => setPhase10Modal('scientific-formula-sheet')}
+                className="w-full py-1.5 px-2.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold text-[11px] text-left"
+              >
+                Scientific Formula &amp; Plot Compiler
+              </button>
+              <button
+                type="button"
+                data-testid="stem-rail-geospatial-btn"
+                onClick={() => setPhase10Modal('geospatial-map-grid')}
+                className="w-full py-1.5 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 font-medium text-[11px] text-left"
+              >
+                Geospatial Map Scale &amp; Grid
+              </button>
+              <button
+                type="button"
+                data-testid="stem-rail-multilingual-btn"
+                onClick={() => setPhase10Modal('multilingual-typesetter')}
+                className="w-full py-1.5 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 font-medium text-[11px] text-left"
+              >
+                Multilingual / CJK Typesetter
+              </button>
+              <button
+                type="button"
+                data-testid="stem-rail-table-extractor-btn"
+                onClick={() => setPhase10Modal('pdf-table-extractor')}
+                className="w-full py-1.5 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 font-medium text-[11px] text-left"
+              >
+                PDF Table-to-CSV/JSON Extractor
+              </button>
+              <button
+                type="button"
+                data-testid="stem-rail-icc-gamut-btn"
+                onClick={() => setPhase10Modal('icc-gamut-analyzer')}
+                className="w-full py-1.5 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 font-medium text-[11px] text-left"
+              >
+                Print ICC Gamut Analyzer
+              </button>
+              <button
+                type="button"
+                data-testid="stem-rail-insert-theorem-btn"
+                onClick={() => {
+                  const theoremBlock =
+                    inputMode === 'markdown'
+                      ? '\n> **Theorem (Gauss-Stokes Divergence):**\n\n$$\\iiint_V (\\nabla \\cdot \\mathbf{F})\\,dV = \\iint_{\\partial V} (\\mathbf{F} \\cdot \\mathbf{n})\\,dS$$\n'
+                      : '\n<section class="stem-theorem" style="border-left: 4px solid #0284c7; background: #f0f9ff; padding: 12px 16px; margin: 14px 0; break-inside: avoid;">\n  <strong>Theorem (Divergence Integral):</strong>\n  <div style="text-align: center; margin-top: 8px;">$$\\iiint_V (\\nabla \\cdot \\mathbf{F})\\,dV = \\iint_{\\partial V} (\\mathbf{F} \\cdot \\mathbf{n})\\,dS$$</div>\n</section>\n';
+                  insertTextAtCursor(theoremBlock);
+                  userEditedDraftRef.current = true;
+                  setPreviewKey((k) => k + 1);
+                  pushActionToast({
+                    variant: 'success',
+                    title: 'KaTeX Theorem Inserted',
+                    message: 'Inserted Divergence Theorem equation block at cursor.',
+                  });
+                }}
+                className="w-full py-1.5 px-2.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px] text-left mt-1"
+              >
+                Insert KaTeX Theorem Block
+              </button>
+            </aside>
+          );
+        })()}
       </div>
+      )}
 
       {/* ── Customizable Studio Status & Telemetry Bar ───────────────── */}
       <div
@@ -14660,6 +16028,10 @@ export default function App() {
               <span data-testid="status-bar-theme">{studioTheme}</span>
               {' · '}
               <span data-testid="status-bar-layout">{workspaceLayout}</span>
+              {' · '}
+              <span data-testid="status-bar-settings-profile">
+                {studioSettings.renderEngineProfile.defaultDpi} DPI · {studioSettings.renderEngineProfile.pdfStandardDefault}
+              </span>
               {options.printImageShader && options.printImageShader !== 'none' ? ` · ${options.printImageShader}` : ''}
             </span>
           )}
@@ -16362,6 +17734,56 @@ export default function App() {
           }
           setPreviewKey((k) => k + 1);
           setPreviewTab('screen');
+        }}
+      />
+
+      {/* ── Phase 10 Studio Modals (X.509 Digital Signature & Inspector, Contract Clause Matrix) ── */}
+      <Phase10StudioModals
+        activeModal={phase10Modal}
+        initialHtml={inputMode === 'markdown' ? markdownCode : rawHtml}
+        onClose={() => setPhase10Modal(null)}
+        onApplyHtml={(appliedHtml, appliedCss) => {
+          if (inputMode !== 'code') setInputMode('code');
+          userEditedDraftRef.current = true;
+          setRawHtml(appliedHtml);
+          if (appliedCss) {
+            setOptions((prev) => ({
+              ...prev,
+              customCss: `${prev.customCss || ''}\n\n${appliedCss}`.trim(),
+            }));
+          }
+          setPreviewKey((k) => k + 1);
+          setPreviewTab('screen');
+        }}
+        onNotify={(msg) =>
+          pushActionToast({
+            variant: 'info',
+            title: 'Phase 10 Studio',
+            message: msg,
+          })
+        }
+        latestFileName={lastResult?.fileName || historyList[0]?.fileName || ''}
+        onFileCreated={(fn) => {
+          fetchHistory();
+          handleOpenStudioResultInViewer({
+            fileName: fn,
+            pdfPath: `/api/download/${fn}`,
+            downloadUrl: `/api/download/${fn}`,
+            fileSize: 0,
+            pages: 1,
+            durationMs: 25,
+          });
+        }}
+        onOpenInViewer={({ fileName, downloadUrl }) => {
+          fetchHistory();
+          handleOpenStudioResultInViewer({
+            fileName,
+            pdfPath: downloadUrl,
+            downloadUrl,
+            fileSize: 0,
+            pages: 1,
+            durationMs: 25,
+          });
         }}
       />
 
